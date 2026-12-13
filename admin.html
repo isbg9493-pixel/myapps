@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자체개발앱 관리</title>
+<meta name="claude:search" content="직접 만든 웹앱 아홉 개를 썸네일 카드로 모아 둔 바로가기 페이지. 카드를 누르면 각 앱의 GitHub Pages 주소로 이동하고, 작게 저장소 링크도 있다. 바둑판 보기와 한줄목록 보기를 버튼으로 바꿀 수 있다. 앱마다 앱, 셋업 안내, 관리자 페이지 링크가 있는 관리용 버전이다. 색색의 일러스트 썸네일이 격자로 놓인 앱 런처, 홈 화면 같은 모습이다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f1ea;--ink:#18181b;--mut:#5d5d66;--card:#ffffff;--line:#e3dfd5;--su:#1f56c7;--ad:#c0272c;--ex:#8a5d00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15161a;--ink:#f1efe9;--mut:#a7a6ad;--card:#202127;--line:#2e3037;--su:#8fb1ff;--ad:#ff9a9d;--ex:#ffcf6b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15161a;--ink:#f1efe9;--mut:#a7a6ad;--card:#202127;--line:#2e3037;--su:#8fb1ff;--ad:#ff9a9d;--ex:#ffcf6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:40px 20px 8px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:400 clamp(36px,7vw,52px)/1.05 "Black Han Sans",sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--mut)}
+.q{font:16px "Gowun Dodum",sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,260px);min-height:44px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vw{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.vw button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--mut);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+.vw svg{fill:currentColor}
+.vw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vw button:focus-visible,.q:focus-visible,.c a:focus-visible{outline:3px solid #ff5a36;outline-offset:3px}
+</style>
+<header>
+  <div>
+    <h1>자체개발앱 · 관리</h1>
+    <p>나만 보는 버전 · 앱 / 셋업 / 관리자 + 진행·방송 화면 바로가기</p>
+  </div>
+  <div class="tools">
+    <input class="q" id="q" type="search" placeholder="앱 이름으로 찾기" aria-label="앱 찾기">
+    <div class="vw" role="group" aria-label="보기 방식">
+      <button type="button" id="vGrid" aria-pressed="true" aria-label="바둑판 보기"><svg viewBox="0 0 20 20" width="20" height="20"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg><span>바둑판</span></button>
+      <button type="button" id="vList" aria-pressed="false" aria-label="한줄목록 보기"><svg viewBox="0 0 20 20" width="20" height="20"><rect x="2" y="3" width="4" height="4" rx="1"/><rect x="8" y="4" width="10" height="2" rx="1"/><rect x="2" y="8" width="4" height="4" rx="1"/><rect x="8" y="9" width="10" height="2" rx="1"/><rect x="2" y="13" width="4" height="4" rx="1"/><rect x="8" y="14" width="10" height="2" rx="1"/></svg><span>한줄목록</span></button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 20px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.c:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(0 0 0/.12)}
+.c a.t{display:block;text-decoration:none}
+.th{aspect-ratio:16/10;display:block;width:100%}
+.b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.b h2{margin:0;font:400 21px/1.2 "Black Han Sans",sans-serif}
+.b p{margin:0;color:var(--mut);font-size:15px}
+.m{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.m a{min-height:24px}
+.k{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--bg)}
+.lk.app{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lk.su{border-color:#2f6fed;color:var(--su)}
+.lk.ad{border-color:#e5484d;color:var(--ad)}
+.lk.ex{border-color:#c98a12;color:var(--ex)}
+.lk.off{color:var(--mut);border-style:dashed;border-color:var(--line);font-size:13px}
+.lk:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+main.list .k{margin:0;flex:1 1 100%}
+.lk{white-space:nowrap}
+main.list{grid-template-columns:minmax(0,1fr);gap:10px;max-width:860px}
+main.list .c{flex-direction:row;align-items:center;border-radius:16px}
+main.list .c:hover{transform:translateX(3px)}
+main.list .c a.t{flex:none;width:112px;align-self:stretch}
+main.list .th{height:100%;aspect-ratio:auto;min-height:70px}
+main.list .b{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px;padding:12px 16px}
+main.list .b h2{font-size:19px;flex:none}
+main.list .b p{flex:1 1 180px}
+main.list .m{margin:0;padding:0;flex:none;gap:14px}
+@media(max-width:600px){main.list .c{align-items:stretch}main.list .b{flex-direction:column;align-items:stretch;gap:4px;padding:10px 12px}main.list .b p{flex:none;font-size:14px}main.list .k{margin-top:4px;flex:none}main.list .m{justify-content:flex-start}.lk{min-height:34px;padding:0 10px;font-size:13px}main.list .c a.t{width:72px}main.list .m span{display:none}.vw span{display:none}}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:13px}
+</style>
+<main id="g"></main>
+<footer>isbg9493-pixel · GitHub Pages · 2026년 12월 기준</footer>
+
+<script>
+{
+const U='https://isbg9493-pixel.github.io/', R='https://github.com/isbg9493-pixel/';
+// 썸네일: 앱마다 직접 그린 SVG 일러스트
+const A=[
+{r:'training-cert',su:'setup.html',ad:'admin.html',n:'이수증 모음함',d:'연수 이수증 자동 취합과 현황판',bg:'#2f6fed',s:`<rect x="58" y="34" width="110" height="128" rx="8" fill="#fff" transform="rotate(-8 113 98)"/><rect x="88" y="30" width="110" height="128" rx="8" fill="#fff"/><rect x="104" y="52" width="78" height="9" rx="4" fill="#2f6fed"/><rect x="104" y="72" width="62" height="6" rx="3" fill="#c9d6f5"/><rect x="104" y="86" width="70" height="6" rx="3" fill="#c9d6f5"/><rect x="104" y="100" width="54" height="6" rx="3" fill="#c9d6f5"/><circle cx="170" cy="134" r="17" fill="#ffc83d"/><path d="M162 134l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="214" y="58" width="22" height="90" rx="5" fill="#ffffff55"/><rect x="214" y="96" width="22" height="52" rx="5" fill="#fff"/>`},
+{r:'classcheck',su:'setup.html',ad:'teacher.html',n:'우리반 체크보드',d:'우유·잔반·과제 셀프 체크, 모둠 점수',bg:'#12a36b',s:`${[0,1,2,3].map(i=>[0,1,2,3,4].map(j=>`<rect x="${60+j*36}" y="${36+i*32}" width="28" height="24" rx="6" fill="${(i*5+j)%3?'#fff':'#ffe26a'}"/>`).join('')).join('')}${[[0,0],[1,2],[2,4],[3,1],[0,3]].map(([i,j])=>`<path d="M${66+j*36} ${48+i*32}l5 5 9-10" stroke="#12a36b" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`},
+{r:'adsvote',ex:[['개표방송','result.html']],su:'setup.html',ad:'admin.html',n:'만능 투표',d:'투표·선거·설문과 개표방송',bg:'#e5484d',s:`<rect x="78" y="86" width="164" height="78" rx="10" fill="#fff"/><rect x="128" y="80" width="64" height="12" rx="6" fill="#7a1d20"/><rect x="134" y="30" width="52" height="66" rx="5" fill="#fff" transform="rotate(8 160 63)"/><path d="M146 58l9 9 16-18" stroke="#e5484d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(8 160 63)"/><rect x="100" y="112" width="20" height="34" rx="3" fill="#ffd0d1"/><rect x="128" y="102" width="20" height="44" rx="3" fill="#e5484d"/><rect x="156" y="120" width="20" height="26" rx="3" fill="#ffd0d1"/><rect x="184" y="114" width="20" height="32" rx="3" fill="#ffd0d1"/>`},
+{r:'xmas-tree',ex:[['TV 트리','tree.html']],su:'setup.html',ad:'teacher.html',n:'우리 반 크리스마스트리',d:'키노트 그림이 교실 TV 트리에 걸려',bg:'#0f5c3c',s:`<path d="M160 22l46 50h-20l34 40h-22l36 42H82l36-42H96l34-40h-20z" fill="#2fbf71"/><rect x="150" y="154" width="20" height="18" fill="#8b5a2b"/><path d="M160 12l5 10 11 1-8 7 3 11-11-6-10 6 3-11-8-7 11-1z" fill="#ffd23f"/>${[[146,60,'#ff5a5a'],[176,92,'#ffd23f'],[132,104,'#7fd4ff'],[190,132,'#ff5a5a'],[122,140,'#ffd23f'],[160,124,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('')}<rect x="226" y="128" width="40" height="30" rx="3" fill="#fff"/><path d="M226 128l20 16 20-16" stroke="#e5484d" stroke-width="3" fill="none"/>`},
+{r:'mindwriting',su:'#readme',ad:'@앱 안 선생님 모드',n:'마음 쑥쑥 글쓰기',d:'감정 일기와 글쓰기',bg:'#f28c38',s:`<rect x="70" y="40" width="150" height="120" rx="12" fill="#fff"/>${[64,84,104,124].map(y=>`<rect x="88" y="${y}" width="${y==124?70:114}" height="6" rx="3" fill="#fbd9bd"/>`).join('')}<path d="M232 36c-22 4-30 26-22 44 18-4 30-22 22-44z" fill="#57c46b"/><path d="M212 110c2-20 6-40 18-62" stroke="#2c8a40" stroke-width="3" fill="none"/><circle cx="236" cy="132" r="22" fill="#ffd23f"/><circle cx="229" cy="128" r="2.5" fill="#6b3a10"/><circle cx="243" cy="128" r="2.5" fill="#6b3a10"/><path d="M228 138q8 7 16 0" stroke="#6b3a10" stroke-width="2.5" fill="none" stroke-linecap="round"/>`},
+{r:'teamgamewagle',su:'setup.html',ad:'host.html',n:'와글와글 팀게임',d:'학년·전교 라이브 단체 레크레이션',bg:'#7b4ff0',s:`${[[96,'#ffd23f'],[160,'#ff6b8b'],[224,'#5fe0c0']].map(([x,c],i)=>`<circle cx="${x}" cy="${84-(i==1?14:0)}" r="22" fill="${c}"/><rect x="${x-30}" y="${112-(i==1?14:0)}" width="60" height="${62+(i==1?14:0)}" rx="26" fill="${c}"/>`).join('')}<path d="M132 34l8-14 8 14M172 34l8-14 8 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="0" y="150" width="320" height="50" fill="#5a33c9"/><text x="160" y="182" text-anchor="middle" font-family="Black Han Sans" font-size="22" fill="#fff">TEAM 1 · 2 · 3</text>`},
+{r:'monstudy',ex:[['배움 숲','learn.html']],su:'setup.html',ad:'teacher.html',n:'몽몽 카드섬',d:'학습 + 3D 캡슐 뽑기 + 카드 대결',bg:'#18b5c9',s:`<ellipse cx="160" cy="176" rx="130" ry="26" fill="#f6d98b"/><circle cx="110" cy="96" r="40" fill="#fff"/><path d="M70 96a40 40 0 0 1 80 0z" fill="#ff5a8a"/><rect x="68" y="92" width="84" height="8" fill="#fff"/><circle cx="110" cy="96" r="9" fill="#fff" stroke="#333" stroke-width="3"/><rect x="176" y="46" width="62" height="88" rx="8" fill="#fff" transform="rotate(10 207 90)"/><rect x="186" y="58" width="42" height="40" rx="5" fill="#ffd23f" transform="rotate(10 207 90)"/><circle cx="208" cy="78" r="10" fill="#18b5c9" transform="rotate(10 207 90)"/><rect x="186" y="106" width="42" height="6" rx="3" fill="#cbeff4" transform="rotate(10 207 90)"/>`},
+{r:'goldenbell',ex:[['혼자 연습','practice.html']],su:'setup.html',ad:'host.html',n:'역사 골든벨',d:'5-2 사회 역사노트 골든벨',bg:'#c98a12',s:`<path d="M160 28c-30 0-46 24-46 56v34l-16 20h124l-16-20V84c0-32-16-56-46-56z" fill="#ffd94a"/><path d="M134 60c6-14 14-20 26-22" stroke="#fff6c2" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="160" cy="150" r="13" fill="#ffd94a"/><rect x="154" y="16" width="12" height="16" rx="6" fill="#ffd94a"/><rect x="36" y="58" width="56" height="70" rx="6" fill="#fff"/><text x="64" y="104" text-anchor="middle" font-family="Black Han Sans" font-size="34" fill="#c98a12">O</text><rect x="228" y="58" width="56" height="70" rx="6" fill="#fff"/><text x="256" y="104" text-anchor="middle" font-family="Black Han Sans" font-size="34" fill="#c98a12">X</text>`},
+{r:'coffee',su:'-',ad:'-',n:'오늘의 커피',d:'핸드드립 분쇄도·레시피, 커피 맛지도',bg:'#6b4226',s:`<path d="M110 92h100l-10 64a10 10 0 0 1-10 8h-60a10 10 0 0 1-10-8z" fill="#fff"/><path d="M206 104h14a14 14 0 0 1 0 28h-18" stroke="#fff" stroke-width="8" fill="none"/><ellipse cx="160" cy="92" rx="50" ry="8" fill="#c58b5c"/><path d="M140 70q-8-12 0-24t0-24M162 74q-8-12 0-24t0-24M184 70q-8-12 0-24t0-24" stroke="#f3d7bf" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="62" cy="150" rx="14" ry="20" fill="#3b2314" transform="rotate(-25 62 150)"/><path d="M56 134q10 16 0 32" stroke="#c58b5c" stroke-width="2.5" fill="none" transform="rotate(-25 62 150)"/><ellipse cx="262" cy="56" rx="12" ry="17" fill="#3b2314" transform="rotate(30 262 56)"/>`}
+];
+const g=document.getElementById('g'),q=document.getElementById('q');
+const MODE='private'; // 'public' = 배포버전(앱·셋업), 'private' = 나혼자 보는 버전(앱·셋업·관리자)
+function lk(label,cls,val,a){
+  if(val==='-')return `<span class="lk off ${cls}">${label} 없음</span>`;
+  if(val[0]==='@')return `<span class="lk off ${cls}" title="${esc(val.slice(1))}">${label}: ${esc(val.slice(1))}</span>`;
+  const href=val==='#readme'?R+a.r+'#readme':U+a.r+'/'+(val==='index'?'':val);
+  return `<a class="lk ${cls}" href="${href}" target="_blank" rel="noopener">${label}${val==='#readme'?' (README)':''}</a>`;
+}
+function links(a){
+  let h=lk('앱','app','index',a)+lk('셋업','su',a.su,a);
+  if(MODE==='private')h+=lk('관리자','ad',a.ad,a);
+  if(MODE==='private'&&a.ex)h+=a.ex.map(([l,p])=>lk(l,'ex',p,a)).join('');
+  return h;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(f=''){
+  const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(f.trim().toLowerCase()));
+  g.innerHTML=L.length?L.map(a=>`<article class="c">
+    <a class="t" href="${U+a.r}/" target="_blank" rel="noopener" aria-label="${esc(a.n)} 열기"><svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="320" height="200" fill="${a.bg}"/>${a.s}</svg></a>
+    <div class="b"><h2><a href="${U+a.r}/" target="_blank" rel="noopener" style="text-decoration:none">${esc(a.n)}</a></h2><p>${esc(a.d)}</p>
+    <div class="k">${links(a)}</div>
+    <div class="m"><span>${esc(a.r)}</span><a href="${R+a.r}" target="_blank" rel="noopener">저장소</a></div></div>
+  </article>`).join(''):'<p class="empty">찾는 앱이 없어</p>';
+}
+q.addEventListener('input',()=>draw(q.value));
+const vG=document.getElementById('vGrid'),vL=document.getElementById('vList');
+function setView(v){
+  g.classList.toggle('list',v==='list');
+  vG.setAttribute('aria-pressed',v!=='list');vL.setAttribute('aria-pressed',v==='list');
+  try{localStorage.setItem('hubViewPri',v)}catch(e){}
+}
+vG.addEventListener('click',()=>setView('grid'));
+vL.addEventListener('click',()=>setView('list'));
+let sv='grid';try{sv=localStorage.getItem('hubViewPri')||'grid'}catch(e){}
+setView(sv);
+draw();
+}
+</script>
+</body>
+</html>
