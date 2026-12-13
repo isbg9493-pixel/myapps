@@ -33,7 +33,7 @@ header p{margin:6px 0 0;color:var(--mut)}
 <header>
   <div>
     <h1>자체개발앱 · 관리</h1>
-    <p>나만 보는 버전 · 앱 / 셋업 / 관리자 + 진행·방송 화면 바로가기</p>
+    <p>나만 보는 버전 · 관리자 / 이용자 / 셋업 + 진행·방송 화면 바로가기 · 그림을 누르면 관리자 페이지</p>
   </div>
   <div class="tools">
     <input class="q" id="q" type="search" placeholder="앱 이름으로 찾기" aria-label="앱 찾기">
@@ -105,17 +105,22 @@ function lk(label,cls,val,a){
   return `<a class="lk ${cls}" href="${href}" target="_blank" rel="noopener">${label}${val==='#readme'?' (README)':''}</a>`;
 }
 function links(a){
-  let h=lk('앱','app','index',a)+lk('셋업','su',a.su,a);
-  if(MODE==='private')h+=lk('관리자','adm',a.ad,a);
-  if(MODE==='private'&&a.ex)h+=a.ex.map(([l,p])=>lk(l,'ex',p,a)).join('');
-  return h;
+  /* 나혼자 보는 버전: 관리자 → 이용자 → 셋업 순서 (관리자 페이지가 없는 앱은 이용자부터) */
+  if(MODE==='private'){
+    let h=(a.ad==='-'?'':lk('관리자','adm',a.ad,a))+lk('이용자','app','index',a)+lk('셋업','su',a.su,a);
+    if(a.ex)h+=a.ex.map(([l,p])=>lk(l,'ex',p,a)).join('');
+    return h;
+  }
+  return lk('앱','app','index',a)+lk('셋업','su',a.su,a);
 }
+/* 썸네일·이름을 누르면: 나혼자 보는 버전은 관리자 페이지(있으면), 아니면 이용자 페이지 */
+const mainHref=a=>U+a.r+'/'+(MODE==='private'&&a.ad&&a.ad!=='-'&&a.ad[0]!=='@'?a.ad:'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function draw(f=''){
   const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(f.trim().toLowerCase()));
   g.innerHTML=L.length?L.map(a=>`<article class="c">
-    <a class="t" href="${U+a.r}/" target="_blank" rel="noopener" aria-label="${esc(a.n)} 열기"><svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="320" height="200" fill="${a.bg}"/>${a.s}</svg></a>
-    <div class="b"><h2><a href="${U+a.r}/" target="_blank" rel="noopener" style="text-decoration:none">${esc(a.n)}</a></h2><p>${esc(a.d)}</p>
+    <a class="t" href="${mainHref(a)}" target="_blank" rel="noopener" aria-label="${esc(a.n)} ${MODE==='private'?'관리자 페이지':''} 열기"><svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="320" height="200" fill="${a.bg}"/>${a.s}</svg></a>
+    <div class="b"><h2><a href="${mainHref(a)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(a.n)}</a></h2><p>${esc(a.d)}</p>
     <div class="k">${links(a)}</div>
     <div class="m"><span>${esc(a.r)}</span><a href="${R+a.r}" target="_blank" rel="noopener">저장소</a></div></div>
   </article>`).join(''):'<p class="empty">찾는 앱이 없어</p>';
