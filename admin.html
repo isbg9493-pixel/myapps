@@ -59,7 +59,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 20px 48px;display:grid;grid-tem
 .lk{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--bg)}
 .lk.app{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lk.su{border-color:#2f6fed;color:var(--su)}
-.lk.ad{border-color:#e5484d;color:var(--ad)}
+.lk.adm{border-color:#e5484d;color:var(--ad)}
 .lk.ex{border-color:#c98a12;color:var(--ex)}
 .lk.off{color:var(--mut);border-style:dashed;border-color:var(--line);font-size:13px}
 .lk:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
@@ -106,7 +106,7 @@ function lk(label,cls,val,a){
 }
 function links(a){
   let h=lk('앱','app','index',a)+lk('셋업','su',a.su,a);
-  if(MODE==='private')h+=lk('관리자','ad',a.ad,a);
+  if(MODE==='private')h+=lk('관리자','adm',a.ad,a);
   if(MODE==='private'&&a.ex)h+=a.ex.map(([l,p])=>lk(l,'ex',p,a)).join('');
   return h;
 }
