@@ -3,29 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="운영실">
+<meta name="theme-color" content="#3b1f4a">
 <title>자체개발앱 운영실</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:light;--bg:#f4f1ea;--ink:#18181b;--mut:#5d5d66;--card:#ffffff;--line:#e3dfd5;--ok:#15803d;--okbg:#e3f4e8;--old:#9a6200;--oldbg:#fff1d6;--na:#5d5d66;--nabg:#ececec;--acc:#1f56c7}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15161a;--ink:#f1efe9;--mut:#a7a6ad;--card:#202127;--line:#2e3037;--ok:#7ddc9a;--okbg:#17321f;--old:#ffcf6b;--oldbg:#3a2c0c;--na:#a7a6ad;--nabg:#2a2b31;--acc:#8fb1ff}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard",system-ui,sans-serif}
 a{color:var(--acc)}
 header{max-width:1100px;margin:0 auto;padding:36px 20px 6px}
-h1{font:400 clamp(32px,6vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0}
+h1{font:400 clamp(32px,6vw,46px)/1.05 "Jua",sans-serif;margin:0}
 header p{margin:6px 0 0;color:var(--mut)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav div{max-width:1100px;margin:0 auto;padding:8px 20px;display:flex;gap:8px;overflow-x:auto}
 nav a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:8px 20px 60px}
 section{scroll-margin-top:64px;margin-top:34px}
-h2{font:400 28px/1.2 "Black Han Sans",sans-serif;margin:0 0 4px}
+h2{font:400 28px/1.2 "Jua",sans-serif;margin:0 0 4px}
 h3{font-size:18px;margin:18px 0 6px}
 .lead{color:var(--mut);margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px "Gowun Dodum",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px "Pretendard",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -110,6 +115,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-
 </main>
 <footer>isbg9493-pixel · 자체개발앱 운영실 · 고친 날 2026-12-16</footer>
 
+<script src="appkit.js" data-net="off"></script>
 <script>
 'use strict';
 const U = 'https://isbg9493-pixel.github.io/', RAW = 'https://raw.githubusercontent.com/isbg9493-pixel/';
@@ -243,7 +249,7 @@ function drawTodo() {
     items.map(([id, t, s]) => '<li><input type="checkbox" id="td_' + id + '" data-td="' + id + '"' + (done[id] ? ' checked' : '') + '><label for="td_' + id + '">' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</label></li>').join('') + '</ul></div>').join('');
   document.querySelectorAll('[data-td]').forEach(c => c.onchange = () => { if (c.checked) done[c.dataset.td] = 1; else delete done[c.dataset.td]; try { localStorage.setItem('ops_todo', JSON.stringify(done)); } catch (e) {} drawTodo(); });
 }
-$('todoReset').onclick = () => { if (confirm('체크를 모두 지울까요?')) { try { localStorage.removeItem('ops_todo'); } catch (e) {} drawTodo(); } };
+$('todoReset').onclick = async () => { if (await AK.confirm('체크를 모두 지울까요?', { danger: true, ok: '지우기' })) { try { localStorage.removeItem('ops_todo'); } catch (e) {} drawTodo(); } };
 
 /* ───────── ③ 개인정보 지도 ───────── [앱, Firebase, 들어 있는 정보, 누가 보나, AI·외부, 지우는 법·때] */
 const PV = [
