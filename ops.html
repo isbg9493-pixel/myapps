@@ -139,6 +139,7 @@ const APPS = [
   { r: 'training-cert', n: '이수증 모음함', p: 'training-cert-7bc65', ad: 'admin.html', where: '담당자 화면 — 규칙 카드' },
   { r: 'schoolrepair', n: '기기 수리 요청', p: 'schoolrepair-1f7b4', ad: 'staff.html', where: '처리자 화면(관리자 PIN) 설정 — 규칙 복사' },
   { r: 'crochet-note', n: '코바늘 노트', p: 'crochet-note', ad: '', where: '앱 안에 규칙 화면 없음 — 여기서 복사' },
+  { r: 'mathrun', n: '달려라! 원리 원정대', p: '', why: '반 랭킹 Firebase 를 아직 연결하지 않은 앱(게임 저장은 기기, MKL·단원 기록은 체크보드)' },
   { r: 'yeolkan-forest', n: '열칸숲', p: '', why: 'Firebase 를 아직 연결하지 않은 앱(기기에만 저장)' },
   { r: 'coffee', n: '오늘의 커피', p: '', why: 'Firebase 를 쓰지 않는 앱' }
 ];
@@ -269,6 +270,7 @@ const PV = [
   ['이수증 모음함', 'training-cert-7bc65', '교직원 이름·직책, 연수 이수 기록, 서명 그림', '담당자. 서명은 담당자와 본인만', '이수증 읽기에 AI(설정에서 끌 수 있음). 이수증 원본은 보관하지 않음', '학년도 명단에서 빼기(기록은 보존)'],
   ['기기 수리 요청', 'schoolrepair-1f7b4', '요청한 교사 이름·장소, 고장 내용·사진, 처리자 이름', '요청 선생님과 처리자(PIN)', '새 요청 알림 → 텔레그램(GAS 중계)', '관리자 PIN 으로 지난 요청 지우기'],
   ['코바늘 노트', 'crochet-note', '작품 메모·사진, 도안(허용된 가족 구글 계정만 로그인)', '허용된 구글 계정만', '영상 → Gemini(도안 뽑기)', '앱에서 작품 지우기'],
+  ['달려라! 원리 원정대', 'classcheck-a6747', '게임 저장(캐릭터·보석·기록)은 학생 기기 안. 체크보드에는 MKL 적립과 단원 기록(applog/mathrun)', '게임 저장은 그 기기. 단원 기록은 교사(몽몽섬 현황판)', '없음', '기기 저장은 브라우저 자료 지우기 · 단원 기록은 체크보드 쪽 정리'],
   ['열칸숲 · 오늘의 커피', '(서버 없음)', '기기 안에만 저장', '그 기기', '없음', '브라우저 자료 지우기']
 ];
 $('pvTable').innerHTML = '<thead><tr><th>앱</th><th>Firebase</th><th>들어 있는 정보</th><th>누가 볼 수 있나</th><th>AI·외부로 나가는 것</th><th>지우는 법·때</th></tr></thead><tbody>' +
