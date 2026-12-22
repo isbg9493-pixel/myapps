@@ -48,6 +48,24 @@ header p{margin:6px 0 0;color:var(--mut)}
     </div>
   </div>
 </header>
+<style>
+.cats{max-width:1240px;margin:0 auto;padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px;width:min(100%,420px)}
+.seg button{flex:1;min-height:48px;border:0;border-radius:12px;background:none;color:var(--mut);font:400 19px "Jua",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small,.sub small{font:600 12px "Pretendard",sans-serif;opacity:.7}
+.sub{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sub::-webkit-scrollbar{display:none}
+.sub[hidden]{display:none}
+.sub button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px "Pretendard",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,.sub button:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.sec{grid-column:1/-1;margin:14px 0 -6px;font:400 22px/1.2 "Jua",sans-serif;display:flex;align-items:baseline;gap:8px}
+.sec:first-child{margin-top:0}
+.sec small{font:14px "Pretendard",sans-serif;color:var(--mut)}
+</style>
+<nav class="cats" aria-label="분류"><div class="seg" id="seg" role="group" aria-label="큰 분류"></div><div class="sub" id="sub" role="group" aria-label="업무 하위 분류"></div></nav>
+
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:20px 20px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
@@ -124,14 +142,52 @@ function links(a){
   return h;
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function draw(f=''){
-  const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(f.trim().toLowerCase()));
-  g.innerHTML=L.length?L.map(a=>`<article class="c">
+/* ───── 분류: 업무(하위 4갈래) / 개인. 새 앱을 만들면 CAT 에 한 줄 더한다(없으면 '수업·학습'으로 들어감). ───── */
+const SUBS=[['w1','학교 업무','전교·교직원이 쓰는 것'],['w2','학급 운영','우리 반 살림'],['w3','수업·학습','수업 시간과 혼자 공부'],['w4','놀이·게임','모둠·학급 놀이']];
+const CAT={schoolrepair:'w1','training-cert':'w1',adsvote:'w1',
+  classcheck:'w2',seasontree:'w2','seasontree/xmas':'w2',maeumwriting:'w2',
+  worksheet:'w3',goldenbell:'w3',mathrun:'w3',monstudy:'w3','yeolkan-forest':'w3',
+  teamgamewagle:'w4',relay:'w4','relay/draw':'w4','relay/say':'w4',boardcafe:'w4',
+  coffee:'p','crochet-note':'p',familylog:'p'};
+const catOf=a=>CAT[a.r]||'w3';
+let top='work',sub='all';
+try{top=localStorage.getItem('hubTop'+MODE)||'work';sub=localStorage.getItem('hubSub'+MODE)||'all'}catch(e){}
+function nav(){
+  const nW=A.filter(a=>catOf(a)!=='p').length,nP=A.length-nW;
+  document.getElementById('seg').innerHTML=[['work','업무',nW],['home','개인',nP]].map(([k,l,n])=>`<button type="button" data-top="${k}" aria-pressed="${top===k}">${l}<small>${n}</small></button>`).join('');
+  const sb=document.getElementById('sub');
+  sb.hidden=top!=='work';
+  sb.innerHTML=[['all','전체',nW],...SUBS.map(([k,l])=>[k,l,A.filter(a=>catOf(a)===k).length])].map(([k,l,n])=>`<button type="button" data-sub="${k}" aria-pressed="${sub===k}">${l}<small>${n}</small></button>`).join('');
+}
+document.querySelector('.cats').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.top){top=b.dataset.top}else{sub=b.dataset.sub}
+  try{localStorage.setItem('hubTop'+MODE,top);localStorage.setItem('hubSub'+MODE,sub)}catch(e){}
+  q.value='';nav();draw();
+});
+const card=a=>`<article class="c">
     <a class="t" href="${U+a.r}/" target="_blank" rel="noopener" aria-label="${esc(a.n)} 열기"><svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="320" height="200" fill="${a.bg}"/>${a.s}</svg></a>
     <div class="b"><h2><a href="${U+a.r}/" target="_blank" rel="noopener" style="text-decoration:none">${esc(a.n)}</a></h2><p>${esc(a.d)}</p>
     <div class="k">${links(a)}</div>
     <div class="m"><span>${esc(a.r)}</span><a href="${R+(a.rp||a.r)}" target="_blank" rel="noopener">저장소</a></div></div>
-  </article>`).join(''):'<p class="empty">찾는 앱이 없어</p>';
+  </article>`;
+const sec=(t,n,note)=>`<h3 class="sec">${t}<small>${n}개${note?' · '+note:''}</small></h3>`;
+function draw(f=''){
+  const k=f.trim().toLowerCase();
+  let h='';
+  if(k){ /* 찾을 때는 분류와 상관없이 전체에서 */
+    const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(k));
+    h=L.length?sec('찾은 앱',L.length)+L.map(card).join(''):'';
+  }else if(top==='home'){
+    h=A.filter(a=>catOf(a)==='p').map(card).join('');
+  }else{
+    for(const [key,label,note] of SUBS){
+      if(sub!=='all'&&sub!==key)continue;
+      const L=A.filter(a=>catOf(a)===key);
+      if(L.length)h+=sec(label,L.length,note)+L.map(card).join('');
+    }
+  }
+  g.innerHTML=h||'<p class="empty">찾는 앱이 없어</p>';
 }
 q.addEventListener('input',()=>draw(q.value));
 const vG=document.getElementById('vGrid'),vL=document.getElementById('vList');
@@ -144,6 +200,7 @@ vG.addEventListener('click',()=>setView('grid'));
 vL.addEventListener('click',()=>setView('list'));
 let sv='grid';try{sv=localStorage.getItem('hubView')||'grid'}catch(e){}
 setView(sv);
+nav();
 draw();
 }
 </script>

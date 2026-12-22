@@ -8,3 +8,7 @@
 - 글꼴을 다른 앱들과 같은 짝으로: 제목 **Jua**, 본문 **Pretendard** (전에는 Black Han Sans + Gowun Dodum).
 - 홈 화면 아이콘 `icons/` + `manifest.webmanifest` (display browser — 사파리로 열림).
 - `appkit.js`(자체개발앱 공용): 운영실의 확인 창을 앱 안 창으로.
+
+## 2026-12-22 손본 것
+- 분류를 나눔: **업무**(학교 업무 · 학급 운영 · 수업·학습 · 놀이·게임) / **개인**. 새 앱을 만들면 `index.html`·`admin.html` 의 `CAT` 에 한 줄 더한다.
+- 가족 건강기록(familylog)을 넣음 — 관리 버전의 개인 분류에만 보이고 배포버전에는 넣지 않음.

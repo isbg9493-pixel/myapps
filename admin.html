@@ -49,6 +49,24 @@ header p{margin:6px 0 0;color:var(--mut)}
     </div>
   </div>
 </header>
+<style>
+.cats{max-width:1240px;margin:0 auto;padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px;width:min(100%,420px)}
+.seg button{flex:1;min-height:48px;border:0;border-radius:12px;background:none;color:var(--mut);font:400 19px "Jua",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small,.sub small{font:600 12px "Pretendard",sans-serif;opacity:.7}
+.sub{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sub::-webkit-scrollbar{display:none}
+.sub[hidden]{display:none}
+.sub button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px "Pretendard",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sub button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,.sub button:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.sec{grid-column:1/-1;margin:14px 0 -6px;font:400 22px/1.2 "Jua",sans-serif;display:flex;align-items:baseline;gap:8px}
+.sec:first-child{margin-top:0}
+.sec small{font:14px "Pretendard",sans-serif;color:var(--mut)}
+</style>
+<nav class="cats" aria-label="분류"><div class="seg" id="seg" role="group" aria-label="큰 분류"></div><div class="sub" id="sub" role="group" aria-label="업무 하위 분류"></div></nav>
+
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:20px 20px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
@@ -109,6 +127,7 @@ const A=[
 {r:'relay/draw',rp:'relay/tree/main/draw',ex:[['혼자 체험','host.html?demo=1']],su:'../setup.html',ad:'host.html',n:'이어그리기',d:'모둠 1번만 제시어를 보고 그리면 다음 친구가 이어 그리고, 마지막 친구가 맞혀요',bg:'#ff8a5c',s:`<path d="M0 172q80-16 160 0t160 0v28H0z" fill="#ffd9a8"/>${[[70,'#fff',-6],[160,'#fff',0],[250,'#fff',6]].map(([x,c,r],i)=>`<g transform="rotate(${r} ${x} 96)"><rect x="${x-44}" y="56" width="88" height="70" rx="8" fill="${c}" stroke="#26233a" stroke-width="3"/>${i<2?`<circle cx="${x}" cy="88" r="${12+i*5}" fill="none" stroke="#26233a" stroke-width="3"/>`:''}${i>0?`<path d="M${x-30} 108q8-8 16 0t16 0 16 0" fill="none" stroke="#3d8bff" stroke-width="3"/>`:''}${i==2?`<circle cx="${x}" cy="84" r="16" fill="none" stroke="#26233a" stroke-width="3"/><path d="M${x+14} 70l14-10" stroke="#ff5470" stroke-width="3"/>`:''}</g>`).join('<path d="M0 0" />')}<path d="M112 96h6m84 0h6" stroke="#26233a" stroke-width="4" stroke-linecap="round"/><text x="250" y="44" text-anchor="middle" font-family="Jua" font-size="30" fill="#26233a">?!</text><text x="70" y="40" text-anchor="middle" font-family="Jua" font-size="22" fill="#fff">🤫</text>`},
 {r:'relay/say',rp:'relay/tree/main/say',ex:[['혼자 체험','host.html?demo=1']],su:'../setup.html',ad:'host.html',n:'이어말하기',d:'모둠원이 한 글자씩 맞춰 낱말 만들기 · 주제에 맞는 낱말을 차례로 대기',bg:'#2bb673',s:`<path d="M0 172q80-16 160 0t160 0v28H0z" fill="#b8f0d6"/>${[[80,'스',0],[160,'파',1],[240,'?',2]].map(([x,t,i])=>`<rect x="${x-34}" y="${40+i%2*12}" width="68" height="58" rx="16" fill="#fff" stroke="#26233a" stroke-width="3.5"/><text x="${x}" y="${84+i%2*12}" text-anchor="middle" font-family="Jua" font-size="38" fill="#26233a">${t}</text><rect x="${x-22}" y="122" width="44" height="44" rx="17" fill="${['#ff8a9e','#ffd23f','#5fe0c0'][i]}" stroke="#26233a" stroke-width="3"/><circle cx="${x-8}" cy="140" r="3" fill="#26233a"/><circle cx="${x+8}" cy="140" r="3" fill="#26233a"/>`).join('')}<text x="284" y="34" text-anchor="middle" font-size="24">🤫</text>`},
 {r:'boardcafe',ex:[['혼자 체험','demo.html']],su:'setup.html',ad:'host.html',n:'보드게임 카페',d:'사목·숫자 야구·딱 하나!·숫자 탐정·땅따먹기 블록·벌레 포커·루미 타일·아발론 원정대·세계 한 바퀴(3D) · 상대 찾기·리그전·팀전·봇전',bg:'#3f7f64',s:`<rect x="0" y="0" width="320" height="200" fill="#c48f5a"/><rect x="18" y="18" width="284" height="164" rx="22" fill="#3f7f64" stroke="#26233a" stroke-width="5"/><rect x="42" y="52" width="112" height="98" rx="12" fill="#4f7fe6" stroke="#1f3f8f" stroke-width="4"/>${[[0,0,'#e9eefb'],[1,0,'#e9eefb'],[2,0,'#ffd23f'],[0,1,'#ff7b5e'],[1,1,'#ffd23f'],[2,1,'#ff7b5e'],[0,2,'#ffd23f'],[1,2,'#ff7b5e'],[2,2,'#ff7b5e']].map(([x,y,c])=>`<circle cx="${68+x*30}" cy="${74+y*27}" r="11" fill="${c}"/>`).join('')}<g transform="rotate(-10 222 82)"><rect x="192" y="52" width="60" height="60" rx="12" fill="#fff" stroke="#26233a" stroke-width="4"/>${[[207,67],[237,67],[222,82],[207,97],[237,97]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#26233a"/>`).join('')}</g><g transform="rotate(8 240 140)"><rect x="214" y="118" width="40" height="52" rx="7" fill="#fffdf6" stroke="#26233a" stroke-width="3.5"/><text x="234" y="153" text-anchor="middle" font-size="26">🃏</text></g>`},
+{r:'familylog',su:'-',ad:'-',n:'가족 건강기록',d:'복약·식사·기저귀·체온·수면 기록, 가족 공유 · 텔레그램 알림·간격 알림',bg:'#fbf1e8',s:`<rect width="320" height="200" fill="#fbf1e8"/><circle cx="270" cy="30" r="56" fill="#f8dfd3"/><rect x="24" y="28" width="84" height="66" rx="14" fill="#fde8e6" stroke="#f3b9b4" stroke-width="2"/><rect x="60" y="40" width="12" height="30" rx="6" fill="#fff" stroke="#e5484d" stroke-width="4"/><circle cx="66" cy="74" r="10" fill="#e5484d"/><rect x="64" y="54" width="4" height="18" rx="2" fill="#e5484d"/><rect x="118" y="28" width="84" height="66" rx="14" fill="#efeafd" stroke="#cdbffa" stroke-width="2"/><rect x="140" y="52" width="40" height="18" rx="9" fill="none" stroke="#7c5cfc" stroke-width="5" transform="rotate(-35 160 61)"/><rect x="212" y="28" width="84" height="66" rx="14" fill="#e3f1fb" stroke="#b5d9f3" stroke-width="2"/><path d="M254 44s14 15 14 25a14 14 0 0 1-28 0c0-10 14-25 14-25z" fill="none" stroke="#1f8fd6" stroke-width="5" stroke-linejoin="round"/><rect x="24" y="108" width="272" height="64" rx="14" fill="#fff" stroke="#ecd9cc" stroke-width="2"/><rect x="42" y="134" width="236" height="12" rx="6" fill="#f1ebe6"/><rect x="42" y="134" width="70" height="12" rx="6" fill="#b9bfee"/>${[[128,'#e07b12'],[150,'#1f8fd6'],[176,'#e5484d'],[206,'#7c5cfc']].map(([x,c])=>`<circle cx="${x}" cy="140" r="7" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}<rect x="232" y="126" width="3" height="28" rx="1.5" fill="#18181b"/><circle cx="160" cy="176" r="20" fill="#e2634a" stroke="#fff" stroke-width="4"/><path d="M160 167v18M151 176h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`},
 {r:'coffee',su:'-',ad:'-',n:'오늘의 커피',d:'핸드드립 분쇄도·레시피, 커피 맛지도',bg:'#6b4226',s:`<path d="M110 92h100l-10 64a10 10 0 0 1-10 8h-60a10 10 0 0 1-10-8z" fill="#fff"/><path d="M206 104h14a14 14 0 0 1 0 28h-18" stroke="#fff" stroke-width="8" fill="none"/><ellipse cx="160" cy="92" rx="50" ry="8" fill="#c58b5c"/><path d="M140 70q-8-12 0-24t0-24M162 74q-8-12 0-24t0-24M184 70q-8-12 0-24t0-24" stroke="#f3d7bf" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="62" cy="150" rx="14" ry="20" fill="#3b2314" transform="rotate(-25 62 150)"/><path d="M56 134q10 16 0 32" stroke="#c58b5c" stroke-width="2.5" fill="none" transform="rotate(-25 62 150)"/><ellipse cx="262" cy="56" rx="12" ry="17" fill="#3b2314" transform="rotate(30 262 56)"/>`},
 {r:'crochet-note',su:'-',ad:'-',n:'코바늘 노트',d:'코·단 카운터, 영상 보며 도안 보기',bg:'#d9668f',s:`<circle cx="124" cy="108" r="54" fill="#ffe3ec"/><path d="M78 84q46-22 92 10M72 108q50-20 104 6M80 134q44-16 88 4M104 58q-16 48 4 102M138 56q20 50-4 104" stroke="#f39bb8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M166 140q40 10 70 34" stroke="#ffe3ec" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M206 30l46 124" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/><path d="M206 30q-10-4-8 8" stroke="#ffd23f" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="228" y="44" width="66" height="46" rx="12" fill="#fff"/><text x="261" y="78" text-anchor="middle" font-family="Jua" font-size="28" fill="#d9668f">12</text>`}
 ];
@@ -132,14 +151,52 @@ function links(a){
 /* 썸네일·이름을 누르면: 나혼자 보는 버전은 관리자 페이지(있으면), 아니면 이용자 페이지 */
 const mainHref=a=>U+a.r+'/'+(MODE==='private'&&a.ad&&a.ad!=='-'&&a.ad[0]!=='@'?a.ad:'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function draw(f=''){
-  const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(f.trim().toLowerCase()));
-  g.innerHTML=L.length?L.map(a=>`<article class="c">
+/* ───── 분류: 업무(하위 4갈래) / 개인. 새 앱을 만들면 CAT 에 한 줄 더한다(없으면 '수업·학습'으로 들어감). ───── */
+const SUBS=[['w1','학교 업무','전교·교직원이 쓰는 것'],['w2','학급 운영','우리 반 살림'],['w3','수업·학습','수업 시간과 혼자 공부'],['w4','놀이·게임','모둠·학급 놀이']];
+const CAT={schoolrepair:'w1','training-cert':'w1',adsvote:'w1',
+  classcheck:'w2',seasontree:'w2','seasontree/xmas':'w2',maeumwriting:'w2',
+  worksheet:'w3',goldenbell:'w3',mathrun:'w3',monstudy:'w3','yeolkan-forest':'w3',
+  teamgamewagle:'w4',relay:'w4','relay/draw':'w4','relay/say':'w4',boardcafe:'w4',
+  coffee:'p','crochet-note':'p',familylog:'p'};
+const catOf=a=>CAT[a.r]||'w3';
+let top='work',sub='all';
+try{top=localStorage.getItem('hubTop'+MODE)||'work';sub=localStorage.getItem('hubSub'+MODE)||'all'}catch(e){}
+function nav(){
+  const nW=A.filter(a=>catOf(a)!=='p').length,nP=A.length-nW;
+  document.getElementById('seg').innerHTML=[['work','업무',nW],['home','개인',nP]].map(([k,l,n])=>`<button type="button" data-top="${k}" aria-pressed="${top===k}">${l}<small>${n}</small></button>`).join('');
+  const sb=document.getElementById('sub');
+  sb.hidden=top!=='work';
+  sb.innerHTML=[['all','전체',nW],...SUBS.map(([k,l])=>[k,l,A.filter(a=>catOf(a)===k).length])].map(([k,l,n])=>`<button type="button" data-sub="${k}" aria-pressed="${sub===k}">${l}<small>${n}</small></button>`).join('');
+}
+document.querySelector('.cats').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.top){top=b.dataset.top}else{sub=b.dataset.sub}
+  try{localStorage.setItem('hubTop'+MODE,top);localStorage.setItem('hubSub'+MODE,sub)}catch(e){}
+  q.value='';nav();draw();
+});
+const card=a=>`<article class="c">
     <a class="t" href="${mainHref(a)}" target="_blank" rel="noopener" aria-label="${esc(a.n)} ${MODE==='private'?'관리자 페이지':''} 열기"><svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><rect width="320" height="200" fill="${a.bg}"/>${a.s}</svg></a>
     <div class="b"><h2><a href="${mainHref(a)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(a.n)}</a></h2><p>${esc(a.d)}</p>
     <div class="k">${links(a)}</div>
     <div class="m"><span>${esc(a.r)}</span><a href="${R+(a.rp||a.r)}" target="_blank" rel="noopener">저장소</a></div></div>
-  </article>`).join(''):'<p class="empty">찾는 앱이 없어</p>';
+  </article>`;
+const sec=(t,n,note)=>`<h3 class="sec">${t}<small>${n}개${note?' · '+note:''}</small></h3>`;
+function draw(f=''){
+  const k=f.trim().toLowerCase();
+  let h='';
+  if(k){ /* 찾을 때는 분류와 상관없이 전체에서 */
+    const L=A.filter(a=>(a.n+a.d+a.r).toLowerCase().includes(k));
+    h=L.length?sec('찾은 앱',L.length)+L.map(card).join(''):'';
+  }else if(top==='home'){
+    h=A.filter(a=>catOf(a)==='p').map(card).join('');
+  }else{
+    for(const [key,label,note] of SUBS){
+      if(sub!=='all'&&sub!==key)continue;
+      const L=A.filter(a=>catOf(a)===key);
+      if(L.length)h+=sec(label,L.length,note)+L.map(card).join('');
+    }
+  }
+  g.innerHTML=h||'<p class="empty">찾는 앱이 없어</p>';
 }
 q.addEventListener('input',()=>draw(q.value));
 const vG=document.getElementById('vGrid'),vL=document.getElementById('vList');
@@ -152,6 +209,7 @@ vG.addEventListener('click',()=>setView('grid'));
 vL.addEventListener('click',()=>setView('list'));
 let sv='grid';try{sv=localStorage.getItem('hubViewPri')||'grid'}catch(e){}
 setView(sv);
+nav();
 draw();
 }
 </script>
