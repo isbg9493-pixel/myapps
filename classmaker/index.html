@@ -220,6 +220,29 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 .kpi{border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;background:var(--soft)}
 .kpi.ok{background:var(--okbg);color:var(--ok)}.kpi.mid{background:var(--warnbg);color:var(--warn)}.kpi.bad{background:var(--badbg);color:var(--bad)}
 .empty{text-align:center;padding:50px 20px;color:var(--sub)}
+.chip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.cls.drop{outline:3px solid var(--ac);outline-offset:-3px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:34px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* 카드 보기: 선수 카드처럼 크게 */
+.board.cards{grid-template-columns:1fr}
+.board.cards .list{flex-direction:row;flex-wrap:wrap;gap:10px;padding:12px}
+.pc{width:136px;min-height:150px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;text-align:center;padding:10px 8px 12px;border-radius:14px 14px 26px 26px;color:#2b2208;background:linear-gradient(165deg,#fbf3d3 0%,#eed998 48%,#d9bb62 100%);border:1px solid #c8a94f;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pc:hover{background:linear-gradient(165deg,#fff8dc 0%,#f3e0a4 48%,#e0c36c 100%)}
+.pc .top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.pc .top .k{font-size:24px;line-height:1}.pc .top .sx{font-size:12px;border-radius:6px;padding:2px 7px;color:#fff;background:#3b82f6}.pc .top .sx.f{background:#d9588c}
+.pc .nm{font-size:17px;font-weight:800;line-height:1.25;padding:6px 0 2px;word-break:keep-all}
+.pc .from{font-size:11px;opacity:.7}
+.pc .st{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-top:1px solid rgba(0,0,0,.18);margin-top:4px;padding-top:6px}
+.pc .st i{display:block;font-style:normal;font-size:10px;opacity:.7}.pc .st b{font-size:15px}
+.pc .bds{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
+.pc .bd{background:rgba(255,255,255,.6);color:#2b2208}.pc .bd.c2{background:var(--warnbg);color:var(--warn)}.pc .bd.c3,.pc .bd.sv2{background:var(--badbg);color:var(--bad)}.pc .bd.mn{background:#2b2208;color:#fff}
+.hide .pc .st{display:none}
+#dropBar{position:fixed;top:0;left:0;right:0;z-index:45;display:flex;gap:8px;padding:10px;background:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#dropBar .cls{flex:1;text-align:center;padding:14px 6px;font-weight:800;font-size:18px;border:2px dashed var(--line);border-radius:12px}#dropBar .cls small{display:block;font-size:12px;font-weight:600;color:var(--sub)}#dropBar .cls.cur{opacity:.4}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tx);color:var(--card);border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;z-index:40;display:none;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast button{margin-left:12px;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;background:var(--card);color:var(--tx);min-height:34px}
 </style>
 <section class="step" id="s2">
   <div class="card" id="noResult"><div class="empty">아직 편성 전이야. 명단을 넣고 ‘반 편성하기’를 눌러.</div></div>
@@ -228,6 +251,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
       <div class="row" style="justify-content:space-between">
         <h2>편성 결과 <span class="sub" id="resInfo"></span></h2>
         <div class="row">
+          <span class="seg" id="viewSeg" role="group" aria-label="보기 방식"><button data-v="list">목록</button><button data-v="card">카드</button></span>
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="hideAttr" style="width:18px;height:18px"> 속성 가리기</label>
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="showReal2" style="width:18px;height:18px"> <b>실명 모드</b></label>
           <button class="btn sm" id="bAlt">다른 안 보기</button>
@@ -236,7 +260,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
       </div>
       <div class="banner" id="stale" hidden>편성 뒤에 명단이나 설정이 바뀌었어. ‘반 편성하기’를 다시 눌러야 반영돼.</div>
       <div class="kpis" id="kpis"></div>
-      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 다른 반으로 옮길 수 있어. 반 이름은 담임 배정 전이라 A·B·C로 표시해.</div>
+      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 옮길 수 있고, 끌어서 다른 반에 놓아도 돼(끌기 시작하면 화면 위에 반 이름 띠가 떠. 다른 학생 위에 놓으면 맞바꿔). 터치 화면에서는 길게 눌렀다가 끌어. 반 이름은 담임 배정 전이라 A·B·C로 표시해.</div>
     </div>
     <div class="board" id="board"></div>
   </div>
@@ -282,6 +306,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 .busy{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:30;color:#fff;font-size:20px;font-weight:700}.busy.on{display:grid}
 </style>
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
 <div class="busy" id="busy">고르게 나누는 중…</div>
 <datalist id="supL"><option value="건강"><option value="다문화"><option value="가정 사정"><option value="전입"></datalist>
 <input type="file" id="sfile" accept=".xlsx,.csv" hidden>
@@ -295,7 +320,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 const CN=['A','B','C','D','E','F','G','H','I','J','K','L'];
 const WL=[['sex','성별'],['care','생활지도'],['soc','교우 관계'],['acad','학습 수준'],['sped','특수교육대상'],['size','인원'],['sup','배려'],['lead','리더'],['org','출신 반 섞기']];
 const W0={size:3,sex:5,acad:4,care:5,soc:4,sped:5,sup:3,lead:2,org:2};
-const S={K:3,spedReduce:0,seed:1,w:{...W0},students:[],rels:[],manual:{},log:[],pend:[],survey:null,svInfo:null,grade:0,useSurvey:true,done:false,stale:false,sample:false,showReal:false,hideAttr:false,uid:1,when:''};
+const S={K:3,spedReduce:0,seed:1,w:{...W0},students:[],rels:[],manual:{},log:[],view:'list',pend:[],survey:null,svInfo:null,grade:0,useSurvey:true,done:false,stale:false,sample:false,showReal:false,hideAttr:false,uid:1,when:''};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const byId=id=>S.students.find(s=>s.id===id);
@@ -793,13 +818,59 @@ function renderResult(){
   $('#stale').hidden=!S.stale;
   $('#kpis').innerHTML=`<span class="kpi ok">균형 ${c.ok}개 지표</span>${c.mid?`<span class="kpi mid">양호 ${c.mid}개</span>`:''}${c.bad?`<span class="kpi bad">점검 ${c.bad}개</span>`:''}<span class="kpi ${bad?'bad':'ok'}">분리 ${rs.filter(q=>isSep(q.r.t)).length-bad}/${rs.filter(q=>isSep(q.r.t)).length} 지킴</span>${tog.length?`<span class="kpi">함께 ${tog.filter(q=>q.ok).length}/${tog.length} 반영</span>`:''}${bud.length?`<span class="kpi ${bud.every(q=>q.ok)?'ok':'mid'}">짝 친구 ${bud.filter(q=>q.ok).length}/${bud.length} 반영</span>`:''}${Object.keys(S.manual).length?`<span class="kpi">손 조정 ${Object.keys(S.manual).length}명</span>`:''}`;
   const g=l=>rows.find(r=>r.l===l).v;
-  $('#board').className='board'+(S.hideAttr?' hide':'');
+  const card=S.view==='card',AL=['','하','중','상'],SL=['','어려움','보통','좋음'];
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  $('#board').className='board'+(S.hideAttr?' hide':'')+(card?' cards':'');
   $('#board').innerHTML=Array.from({length:K},(_,k)=>{
     const list=S.students.filter(s=>s.to===k).sort((a,b)=>a.sex.localeCompare(b.sex)||a.nick.localeCompare(b.nick,'ko'));
-    return `<div class="cls"><h3>${CN[k]}반</h3><div class="meta">${list.length}명 · 남 ${g('남학생')[k]} 여 ${g('여학생')[k]}<span class="sens"><br>학습 상 ${g('학습 상')[k]} · 중 ${g('학습 중')[k]} · 하 ${g('학습 하')[k]}<br>생활지도 2단계↑ ${g('생활지도 2단계 이상')[k]} · 교우 어려움 ${g('교우 관계 어려움')[k]} · 특수 ${g('특수교육대상')[k]} · 부담 ${g('지도 부담 지수')[k]}</span></div><div class="list">${list.map(s=>`<button class="chip" data-id="${s.id}"><span class="dot${s.sex==='여'?' f':''}" title="${s.sex}"></span><span class="nm">${esc(nm(s))}</span>${badges(s)}</button>`).join('')}</div></div>`}).join('');
+    return `<div class="cls" data-k="${k}"><h3>${CN[k]}반</h3><div class="meta">${list.length}명 · 남 ${g('남학생')[k]} 여 ${g('여학생')[k]}<span class="sens"><br>학습 상 ${g('학습 상')[k]} · 중 ${g('학습 중')[k]} · 하 ${g('학습 하')[k]}<br>생활지도 2단계↑ ${g('생활지도 2단계 이상')[k]} · 교우 어려움 ${g('교우 관계 어려움')[k]} · 특수 ${g('특수교육대상')[k]} · 부담 ${g('지도 부담 지수')[k]}</span></div><div class="list">${list.map(s=>card?`<button class="chip pc" data-id="${s.id}"><span class="top"><span class="k">${CN[k]}</span><span class="sx${s.sex==='여'?' f':''}">${s.sex}</span></span><span class="nm">${esc(nm(s))}</span>${S.showReal?`<span class="from">현재 ${s.cls}반 ${esc(s.num)}번</span>`:''}<span class="st"><span><i>학습</i><b>${AL[s.acad]}</b></span><span><i>생활</i><b>${s.care}</b></span><span><i>교우</i><b>${SL[s.soc]}</b></span></span><span class="bds">${S.manual[s.id]!=null?'<span class="bd mn">조정</span>':''}${s.sped?'<span class="bd">특수</span>':''}${s.sup?`<span class="bd">배려${s.supWhy?'·'+esc(s.supWhy):''}</span>`:''}${s.exec?`<span class="bd">${EX[s.exec]}</span>`:s.lead?'<span class="bd">리더</span>':''}</span></button>`:`<button class="chip" data-id="${s.id}"><span class="dot${s.sex==='여'?' f':''}" title="${s.sex}"></span><span class="nm">${esc(nm(s))}</span>${badges(s)}</button>`).join('')}</div></div>`}).join('');
 }
 $('#hideAttr').onchange=e=>{S.hideAttr=e.target.checked;renderResult()};
-$('#board').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)studentDlg(+b.dataset.id)});
+$('#board').addEventListener('click',e=>{if(skipClick)return;const b=e.target.closest('.chip');if(b)studentDlg(+b.dataset.id)});
+$('#viewSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.view=b.dataset.v;renderResult()}};
+
+/* 끌어서 옮기기: 마우스는 조금 움직이면, 터치는 길게 누르면 집힌다. 반 위에 놓으면 이동, 다른 학생 위에 놓으면 맞바꿈 */
+let drag=null,skipClick=false,toastT=0;
+function toast(html,ms){const t=$('#toast');t.innerHTML=html;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms||6000)}
+function startDrag(){
+  const d=drag,r=d.c.getBoundingClientRect(),g=d.c.cloneNode(true);d.on=true;
+  Object.assign(g.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0,pointerEvents:'none',zIndex:50,opacity:.95,transform:'scale(1.06) rotate(-2deg)',boxShadow:'0 14px 30px rgba(0,0,0,.35)'});
+  if(!g.classList.contains('pc')){g.style.background='var(--card)';g.style.borderRadius='10px'}
+  document.body.appendChild(g);d.g=g;d.ox=d.x-r.left;d.oy=d.y-r.top;d.c.style.opacity=.3;
+  const me=byId(d.id),bar=document.createElement('div');bar.id='dropBar';
+  bar.innerHTML=Array.from({length:S.K},(_,k)=>`<div class="cls${me&&me.to===k?' cur':''}" data-k="${k}">${CN[k]}반<small>${me&&me.to===k?'지금 반':'여기에 놓기 · '+S.students.filter(x=>x.to===k).length+'명'}</small></div>`).join('');
+  document.body.appendChild(bar);
+}
+$('#board').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c||e.button>0)return;drag={c,id:+c.dataset.id,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(drag.touch)drag.timer=setTimeout(()=>{if(drag)startDrag()},350)});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
+  if(!drag.on){if(drag.touch){if(far>10){clearTimeout(drag.timer);drag=null}return}if(far<6)return;startDrag()}
+  drag.g.style.left=e.clientX-drag.ox+'px';drag.g.style.top=e.clientY-drag.oy+'px';
+  const el=document.elementFromPoint(e.clientX,e.clientY),cl=el&&el.closest&&el.closest('.cls');
+  document.querySelectorAll('.cls.drop').forEach(x=>{if(x!==cl)x.classList.remove('drop')});if(cl)cl.classList.add('drop');
+  if(e.clientY<80)window.scrollBy(0,-16);else if(e.clientY>window.innerHeight-80)window.scrollBy(0,16);
+});
+document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+function endDrag(e){
+  if(!drag)return;clearTimeout(drag.timer);const d=drag;drag=null;if(!d.on)return;
+  const el=e.type==='pointerup'?document.elementFromPoint(e.clientX,e.clientY):null;
+  d.g.remove();d.c.style.opacity='';const bar=$('#dropBar');if(bar)bar.remove();document.querySelectorAll('.cls.drop').forEach(x=>x.classList.remove('drop'));
+  skipClick=true;setTimeout(()=>skipClick=false,80);if(e.type==='pointercancel')return;
+  const cl=el&&el.closest&&el.closest('.cls');if(!cl)return;
+  const s=byId(d.id),to=+cl.dataset.k,oc=el.closest('.chip'),o=oc&&+oc.dataset.id!==s.id?byId(+oc.dataset.id):null;
+  if(s&&to!==s.to)dropMove(s,to,o);
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+function dropMove(s,to,o){
+  const from=s.to,M=buildModel(S),c0=fullCost(M,S.students.map(x=>x.to)),m0=S.manual[s.id],m1=o?S.manual[o.id]:undefined;
+  s.to=to;if(o)o.to=from;
+  if(relState().some(q=>q.r.t==='sv'&&!q.ok&&[s,o].includes(q.x)|[s,o].includes(q.y))){s.to=from;if(o)o.to=to;return toast('학교폭력 분리 대상과 같은 반이 돼서 옮길 수 없어.')}
+  S.manual[s.id]='끌어서 옮김';if(o)S.manual[o.id]='끌어서 맞바꿈';
+  S.log.push({t:new Date().toLocaleString('ko-KR'),a:s.id,b:o?o.id:0,from,to,why:o?'끌어서 맞바꿈':'끌어서 옮김'});
+  const d=fullCost(M,S.students.map(x=>x.to))-c0;renderResult();renderReport();
+  toast(`${esc(nm(s))}: ${CN[from]}반 → ${CN[to]}반${o?` · ${esc(nm(o))}와(과) 맞바꿈`:''}${d>=1e4?' · ⚠ 분리 조건을 어겼어':d>3?' · 균형이 나빠졌어(위 지표 확인)':''}<button id="undoMove">되돌리기</button>`,8000);
+  $('#undoMove').onclick=()=>{s.to=from;if(o)o.to=to;m0===undefined?delete S.manual[s.id]:S.manual[s.id]=m0;if(o)m1===undefined?delete S.manual[o.id]:S.manual[o.id]=m1;S.log.pop();renderResult();renderReport();$('#toast').style.display='none'};
+}
 
 function studentDlg(id){
   const s=byId(id),K=S.K;
