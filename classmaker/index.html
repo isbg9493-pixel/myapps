@@ -182,7 +182,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
       </div>
       <div class="banner" id="stale" hidden>편성 뒤에 명단이나 설정이 바뀌었어. ‘반 편성하기’를 다시 눌러야 반영돼.</div>
       <div class="kpis" id="kpis"></div>
-      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 다른 반으로 옮길 수 있어. 반 이름은 담임 배정 전이라 가·나·다로 표시해.</div>
+      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 다른 반으로 옮길 수 있어. 반 이름은 담임 배정 전이라 A·B·C로 표시해.</div>
     </div>
     <div class="board" id="board"></div>
   </div>
@@ -234,7 +234,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 <script>
 "use strict";
 /* ============ 상태 (메모리에만 있음: 저장·전송 없음) ============ */
-const CN=['가','나','다','라','마','바','사','아','자','차','카','타'];
+const CN=['A','B','C','D','E','F','G','H','I','J','K','L'];
 const WL=[['sex','성별'],['care','생활지도'],['soc','교우 관계'],['acad','학습 수준'],['sped','특수교육대상'],['size','인원'],['sup','배려'],['lead','리더'],['org','출신 반 섞기']];
 const W0={size:3,sex:5,acad:4,care:5,soc:4,sped:5,sup:3,lead:2,org:2};
 const S={K:3,spedReduce:0,seed:1,w:{...W0},students:[],rels:[],manual:{},log:[],done:false,stale:false,sample:false,showReal:false,hideAttr:false,uid:1,when:''};
