@@ -27,9 +27,8 @@ function makeSurvey() {
   var form = FormApp.create(title);
 
   form.setDescription(
-    '새 학년 반을 정할 때 참고하려고 하는 설문이에요.\n\n' +
+    '새 학년 반을 정할 때 참고만 하는 설문이에요.\n\n' +
     '· 정답이 없어요. 요즘의 내 모습을 솔직하게 골라 주세요.\n' +
-    '· 성적과 아무 상관이 없어요.\n' +
     '· 내가 쓴 내용은 선생님만 봐요. 친구들에게 알려 주지 않아요.\n' +
     '· 5분쯤 걸려요.'
   );
@@ -135,8 +134,13 @@ function makeSurvey() {
   }
 
   form.addParagraphTextItem()
-    .setTitle('함께 지내기 힘들어서 선생님이 알고 있었으면 하는 친구가 있나요?')
-    .setHelpText('없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')
+    .setTitle('지금 우리 반에서 함께 지내기 힘든 친구가 있나요?')
+    .setHelpText('있으면 이름을 적어 주세요. 여러 명이면 쉼표(,)로 나눠요. 없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')
+    .setRequired(false);
+
+  form.addParagraphTextItem()
+    .setTitle('다른 반에서 함께 지내기 힘든 친구가 있나요?')
+    .setHelpText('있으면 반과 이름을 적어 주세요. 예) 2반 김하늘   없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')
     .setRequired(false);
 
   form.addParagraphTextItem()

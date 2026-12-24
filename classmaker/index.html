@@ -193,7 +193,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 
 <!-- ───────── 4. 근거 보고서 ───────── -->
 <style>
-.sv{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}.sv td,.sv th{border-top:1px solid var(--soft);padding:7px 6px;text-align:left;vertical-align:top}.sv input{width:20px;height:20px;accent-color:var(--ac)}
+.sv{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}.sv td,.sv th{border-top:1px solid var(--soft);padding:7px 6px;text-align:left;vertical-align:top}.sv input{width:20px;height:20px;accent-color:var(--ac)}.sv select{border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--card);min-height:36px;max-width:190px}.sv.only tr.plain{display:none}
 .rep h3{margin-top:26px;font-size:18px}.rep h3:first-child{margin-top:0}
 .rep table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
 .rep th,.rep td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
@@ -496,55 +496,70 @@ $('#bTpl').onclick=()=>{
 };
 /* ===== 학생 설문 반영: 응답 시트를 읽어 교우 단계·짝친구 등을 '제안'한다. 반영은 선생님이 고른 것만. ===== */
 const SC={'전혀 아니다':1,'아닌 편이다':2,'그런 편이다':3,'매우 그렇다':4};
-const QK={cls:'몇 반',num:'몇 번',f1:'마음 편히',f2:'함께 노는',f3:'새로운 친구',f4:'다투어도',f5:'속상하거나',rec:'쉬는 시간에 나는',s1:'대부분 이해',s5:'도움이 필요하다고',c1:'내 생각을 말한다',c3:'조절',c4:'규칙',c6:'이끄는',hard:'함께 지내기 힘들어서'};
+const QK={cls:'몇 반',num:'몇 번',f1:'마음 편히',f2:'함께 노는',f3:'새로운 친구',f4:'다투어도',f5:'속상하거나',rec:'쉬는 시간에 나는',s1:'대부분 이해',s5:'도움이 필요하다고',c1:'내 생각을 말한다',c3:'조절',c4:'규칙',c6:'이끄는',};
 function parseCSV(t){const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
 function analyzeSurvey(rows){
   rows=rows.filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return null;
   const H=rows[0].map(String),col={};for(const k in QK)col[k]=H.findIndex(h=>h.includes(QK[k]));
-  const picks=H.map((h,i)=>h.includes('같은 반이 되면 좋겠는')?i:-1).filter(i=>i>=0);
+  const picks=H.map((h,i)=>h.includes('같은 반이 되면 좋겠는')?i:-1).filter(i=>i>=0),hards=H.map((h,i)=>h.includes('함께 지내기 힘')?i:-1).filter(i=>i>=0);
   if(col.cls<0||col.num<0||col.f1<0)return null;
   const norm=x=>String(x||'').replace(/\s/g,''),num=x=>parseInt(String(x).replace(/\D/g,''))||0,v=(r,k)=>col[k]<0?0:(SC[String(r[col[k]]||'').trim()]||0);
   const latest=new Map(),unk=[];
   rows.slice(1).forEach(r=>{const c=num(r[col.cls]),n=num(r[col.num]),s=S.students.find(x=>+x.cls===c&&+x.num===n);if(!s){unk.push(c+'반 '+n+'번');return}latest.set(s.id,{s,r})});
-  const find=(txt,self)=>{let m=txt.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);m=txt.match(/(\d+)\s*반/);const c=m?+m[1]:0,name=norm(txt.replace(/\d+\s*반/,'').replace(/\d+\s*번/,''));if(!name)return null;const cand=S.students.filter(x=>x!==self&&norm(x.real)===name);return (c&&cand.find(x=>+x.cls===c))||cand.find(x=>x.cls===self.cls)||cand[0]||null};
-  const res=[...latest.values()],got=new Map(),pk=new Map();let miss=0;
-  res.forEach(o=>{o.p=[];picks.forEach(i=>{const t=String(o.r[i]||'').trim();if(!t)return;const y=find(t,o.s);if(y&&y!==o.s){if(!o.p.includes(y)){o.p.push(y);got.set(y.id,(got.get(y.id)||0)+1)}}else miss++});pk.set(o.s.id,o.p)});
-  const out=[],notes=[],SL=['','어려움','보통','좋음'];
+  const find=(txt,self,own)=>{let m=txt.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);m=txt.match(/(\d+)\s*반/);const c=m?+m[1]:0,name=norm(txt.replace(/\d+\s*반/,'').replace(/\d+\s*번/,''));if(!name)return null;const cand=S.students.filter(x=>x!==self&&norm(x.real)===name);return (c&&cand.find(x=>+x.cls===c))||cand.find(x=>x.cls===self.cls)||(own?null:cand[0])||null};
+  const res=[...latest.values()],got=new Map(),pk=new Map(),by=new Map();let miss=0;
+  res.forEach(o=>{o.p=[];picks.forEach(i=>{const t=String(o.r[i]||'').trim();if(!t)return;const y=find(t,o.s);if(y&&y!==o.s){if(!o.p.includes(y)){o.p.push(y);got.set(y.id,(got.get(y.id)||0)+1);if(!by.has(y.id))by.set(y.id,[]);by.get(y.id).push(o.s)}}else miss++});pk.set(o.s.id,o.p)});
+  const notes=[],SL=['','어려움','보통','좋음'];
   res.forEach(o=>{const s=o.s,g=got.get(s.id)||0,f=[v(o.r,'f1'),v(o.r,'f2'),v(o.r,'f3'),v(o.r,'f4')].filter(Boolean),f5=v(o.r,'f5');
     const fr=f.length||f5?(f.reduce((a,b)=>a+b,0)+(f5?5-f5:0))/(f.length+(f5?1:0)):3;
     const alone=col.rec>=0&&String(o.r[col.rec]||'').includes('혼자 있을 때가 많다');
-    s.sq={fr:+fr.toFixed(1),got:g};
+    s.sq={fr:+fr.toFixed(1),got:g};Object.assign(o,{fr,g,alone,by:by.get(s.id)||[],sug:{},h:[]});
     const why=[];if(fr<=2.25)why.push('친구 문항 평균 '+fr.toFixed(1)+'/4');if(alone)why.push('놀고 싶은데 혼자 있을 때가 많다고 답함');if(f5>=3&&g===0)why.push('친구 때문에 힘들다고 답했고 아무에게도 적히지 않음');else if(g===0&&fr<3)why.push('아무에게도 적히지 않음');
     const soc=why.length?1:(fr>=3.5&&g>=2)?3:2;
-    if(soc!==s.soc)out.push({s,k:'soc',val:soc,txt:'교우 '+SL[s.soc]+' → '+SL[soc],why:soc===1?why.join(', '):'친구 문항 평균 '+fr.toFixed(1)+'/4, '+g+'명에게 적힘',on:soc===1});
-    if(soc===1||s.soc===1){const mut=o.p.find(y=>(pk.get(y.id)||[]).includes(s)),b=mut||o.p[0];if(b&&b.id!==s.buddy)out.push({s,k:'buddy',val:b.id,txt:'짝친구 → '+nm(b),why:mut?'서로 같은 반이 되고 싶다고 적음':'본인이 가장 먼저 적은 친구 (상대는 적지 않음)',on:true})}
-    if(v(o.r,'s5')>=3&&v(o.r,'s1')&&v(o.r,'s1')<=2&&s.acad!==1)out.push({s,k:'acad',val:1,txt:'학습 → 하 (지원 필요)',why:'수업 이해가 어렵고 도움이 필요하다고 답함. 관찰과 맞을 때만 반영해',on:false});
-    if(v(o.r,'c6')>=3&&v(o.r,'c1')>=3&&v(o.r,'c4')>=3&&g>=3&&!s.lead)out.push({s,k:'lead',val:true,txt:'리더로 표시',why:'이끄는 것을 좋아한다고 답했고 '+g+'명에게 적힘',on:false});
+    if(soc!==s.soc){o.sug.soc=soc;o.h.push('교우 '+SL[soc]+(soc===1?' ('+why.join(', ')+')':''))}
+    if(soc===1||s.soc===1){const mut=o.p.find(y=>(pk.get(y.id)||[]).includes(s)),b=mut||o.p[0];if(b&&b.id!==s.buddy){o.sug.buddy=b.id;o.h.push('짝친구 '+nm(b)+(mut?' (서로 적음)':' (본인만 적음)'))}}
+    if(v(o.r,'s5')>=3&&v(o.r,'s1')&&v(o.r,'s1')<=2&&s.acad!==1){o.sug.acad=1;o.h.push('학습 하 (수업 이해가 어렵고 도움이 필요하다고 답함)')}
+    if(v(o.r,'c6')>=3&&v(o.r,'c1')>=3&&v(o.r,'c4')>=3&&g>=3&&!s.lead){o.sug.lead=true;o.h.push('리더 (이끄는 것을 좋아하고 '+g+'명에게 적힘)')}
     if(v(o.r,'c3')&&v(o.r,'c3')<=2&&v(o.r,'c4')&&v(o.r,'c4')<=2&&s.care===0)notes.push({s,t:'화 조절과 규칙 지키기가 어렵다고 스스로 답함'});
-    const h=col.hard>=0?String(o.r[col.hard]||'').trim():'';if(h)notes.push({s,t:'힘든 친구로 적은 내용: '+h});
+    hards.forEach(i=>{const h=String(o.r[i]||'').trim();if(!h||/^(없|x|X|-|아니)/.test(h))return;const own=H[i].includes('우리 반'),lab=own?'우리 반에서 힘든 친구':H[i].includes('다른 반')?'다른 반에서 힘든 친구':'힘든 친구';
+      const ys=[];h.split(/[,，、\n]+/).forEach(tok=>{tok=tok.trim();let y=tok&&find(tok,s,own);if(!y)tok.split(/\s+/).forEach(w=>{const z=w&&find(w,s,own);if(z&&!ys.includes(z))ys.push(z)});else if(!ys.includes(y))ys.push(y)});
+      notes.push({s,t:lab+': '+h,ys:ys.filter(y=>y!==s)})});
   });
-  out.sort((a,b)=>(b.on-a.on)||a.s.cls-b.s.cls||(+a.s.num||0)-(+b.s.num||0));
-  return {out,notes,n:res.length,unk,miss,none:S.students.length-res.length};
+  res.sort((a,b)=>(b.h.length>0)-(a.h.length>0)||a.s.cls-b.s.cls||(+a.s.num||0)-(+b.s.num||0));
+  return {res,notes,n:res.length,unk,miss,none:S.students.length-res.length};
 }
 function surveyReview(A){
   if(!A)return tell('설문 응답 시트가 아닌 것 같아. 첫 줄에 문항 제목이 있는 응답 시트를 그대로 올려.');
-  $('#dlg').style.width='min(920px,100%)';
-  openDlg(`<h3>학생 설문 반영 제안</h3>
-<div class="sub">응답 ${A.n}명 · 응답 없음 ${A.none}명${A.unk.length?` · 명단에 없는 응답 ${A.unk.length}건(${esc(A.unk.slice(0,5).join(', '))}${A.unk.length>5?' …':''})`:''}${A.miss?` · 누구인지 못 찾은 친구 이름 ${A.miss}건`:''}. 설문은 참고 자료야. 관찰과 맞는 것만 체크해서 반영해. ‘어려움’으로 바꾸는 것과 짝친구만 미리 체크해 뒀고, 나머지는 꺼 뒀어.</div>
-${A.out.length?`<table class="sv"><tr><th></th><th>학생</th><th>제안</th><th>근거</th></tr>${A.out.map((o,i)=>`<tr><td><input type="checkbox" data-i="${i}"${o.on?' checked':''} aria-label="반영"></td><td style="white-space:nowrap">${esc(nm(o.s))}<div class="sub">${o.s.cls}반</div></td><td style="white-space:nowrap"><b>${esc(o.txt)}</b></td><td>${esc(o.why)}</td></tr>`).join('')}</table>`:'<div class="note">지금 명단과 다른 점이 없어. 바꿀 것이 없어.</div>'}
-${A.notes.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">따로 살펴볼 내용 ${A.notes.length}건 (자동 반영 안 함)</summary><ul class="why">${A.notes.map(n=>`<li><b>${esc(nm(n.s))}</b> (${n.s.cls}반) — ${esc(n.t)}</li>`).join('')}</ul><div class="sub">‘힘든 친구’는 사실을 확인한 뒤 필요하면 아래 ‘특이사항·교우 관계’에서 분리로 직접 등록해.</div></details>`:''}
-<div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="svOk"${A.out.length?'':' disabled'}>체크한 것 반영</button></div>`);
-  $('#svOk').onclick=()=>{
-    const pick=[...$('#dlg').querySelectorAll('input[data-i]:checked')].map(c=>A.out[+c.dataset.i]);
-    pick.filter(o=>o.k!=='buddy').forEach(o=>{o.s[o.k]=o.val;if(o.k==='soc'&&o.val!==1)o.s.buddy=0});
-    let n=pick.filter(o=>o.k!=='buddy').length;
-    pick.filter(o=>o.k==='buddy').forEach(o=>{if(o.s.soc===1){o.s.buddy=o.val;n++}});
-    touch();closeDlg();renderTable();tell(n+'건을 명단에 반영했어.');
+  $('#dlg').style.width='min(1080px,100%)';
+  const SL=['','어려움','보통','좋음'],AL=['','하','중','상'],sel=(k,arr,cur,dis)=>`<select data-k="${k}"${dis?' disabled':''} aria-label="${k}">${arr.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const hasSug=A.res.some(o=>o.h.length);
+  openDlg(`<h3>학생 설문 살펴보기</h3>
+<div class="sub">응답 ${A.n}명 · 응답 없음 ${A.none}명${A.unk.length?` · 명단에 없는 응답 ${A.unk.length}건(${esc(A.unk.slice(0,5).join(', '))}${A.unk.length>5?' …':''})`:''}${A.miss?` · 누구인지 못 찾은 친구 이름 ${A.miss}건`:''}.<br>파란 글씨가 설문에서 나온 제안이야. 관찰한 내용에 맞게 칸을 직접 고친 뒤 반영해. ‘어려움’ 제안과 짝친구만 미리 넣어 뒀고, 나머지는 지금 명단 값 그대로야.</div>
+<label class="row sub" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="svAll" style="width:18px;height:18px"${hasSug?'':' checked'}> 응답한 학생 모두 보기 (끄면 제안이 있는 학생만)</label>
+<div class="scroll"><table class="sv${hasSug?' only':''}" id="svTbl"><tr><th>학생</th><th>설문에서 본 모습</th><th>교우</th><th>짝친구</th><th>학습</th><th>리더</th></tr>${A.res.map(o=>{const s=o.s,socV=o.sug.soc===1?1:s.soc,budV=socV===1?(o.sug.buddy||s.buddy):0;
+  const cand=[];[byId(s.buddy),byId(o.sug.buddy),...o.p,...o.by].forEach(y=>{if(y&&y!==s&&!cand.includes(y))cand.push(y)});
+  return `<tr data-id="${s.id}"${o.h.length?'':' class="plain"'}><td style="white-space:nowrap"><b>${esc(nm(s))}</b><div class="sub">${s.cls}반 ${esc(s.num)}번</div></td>
+<td><span class="sub">친구 문항 평균 ${o.fr.toFixed(1)}/4 · ${o.g}명에게 적힘${o.alone?' · 놀고 싶은데 혼자 있을 때가 많음':''}</span>${o.h.length?`<div style="color:var(--ac);font-weight:600">제안: ${esc(o.h.join(' / '))}</div>`:''}</td>
+<td>${sel('soc',[[3,'좋음'],[2,'보통'],[1,'어려움']],socV)}</td>
+<td>${sel('buddy',[[0,'–'],...cand.map(y=>[y.id,nm(y)+(o.p.includes(y)&&o.by.includes(y)?' (서로 적음)':o.p.includes(y)?' (본인이 적음)':o.by.includes(y)?' (상대가 적음)':'')])],budV,socV!==1)}</td>
+<td>${sel('acad',[[3,'상'],[2,'중'],[1,'하']],s.acad)}</td>
+<td><input type="checkbox" data-k="lead"${s.lead?' checked':''}${s.exec?' disabled':''} aria-label="리더"></td></tr>`}).join('')}</table></div>
+${A.notes.length?`<details style="margin-top:12px" open><summary style="cursor:pointer;font-weight:600">따로 살펴볼 내용 ${A.notes.length}건 (자동 반영 안 함)</summary><ul class="why">${A.notes.map((n,i)=>`<li><b>${esc(nm(n.s))}</b> (${n.s.cls}반) — ${esc(n.t)}${(n.ys||[]).map((y,j)=>` <button class="btn sm" data-sep="${i}_${j}">${esc(nm(y))}와(과) 분리로 등록</button>`).join('')}</li>`).join('')}</ul><div class="sub">‘힘든 친구’는 사실을 확인한 뒤에 분리로 등록해. 여기서 등록한 분리는 ‘특이사항·교우 관계’ 목록에 들어가고, 거기서 학교폭력 분리로 바꾸거나 지울 수 있어.</div></details>`:''}
+<div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="svOk">명단에 반영</button></div>`);
+  $('#svAll').onchange=e=>$('#svTbl').classList.toggle('only',!e.target.checked);
+  $('#svTbl').addEventListener('change',e=>{if(e.target.dataset.k!=='soc')return;const b=e.target.closest('tr').querySelector('[data-k=buddy]');b.disabled=e.target.value!=='1';if(b.disabled)b.value='0'});
+  $('#dlg').addEventListener('click',e=>{const k=e.target.dataset.sep;if(!k)return;const [i,j]=k.split('_').map(Number),n=A.notes[i],y=n.ys[j];
+    if(!S.rels.some(r=>(r.a===n.s.id&&r.b===y.id)||(r.a===y.id&&r.b===n.s.id)))S.rels.push({a:n.s.id,b:y.id,t:'sep',why:'학생 설문'});
+    e.target.textContent='분리 등록됨';e.target.disabled=true;touch()});
+  $('#svOk').onclick=()=>{let n=0;
+    $('#svTbl').querySelectorAll('tr[data-id]').forEach(tr=>{const s=byId(+tr.dataset.id);if(!s)return;const g=k=>tr.querySelector(`[data-k=${k}]`),soc=+g('soc').value,bud=soc===1?+g('buddy').value:0,acad=+g('acad').value,lead=s.exec?s.lead:g('lead').checked;
+      if(soc!==s.soc||bud!==s.buddy||acad!==s.acad||lead!==s.lead)n++;Object.assign(s,{soc,buddy:bud,acad,lead})});
+    touch();closeDlg();renderTable();tell(n?n+'명의 값을 명단에 반영했어. 명단 표에서 언제든 다시 고칠 수 있어.':'바뀐 값이 없어.');
   };
 }
 $('#bSurvey').onclick=()=>{
   if(!S.students.length)return tell('먼저 학생 명단을 넣어. 설문 응답은 반·번호로 명단과 맞춰.');
-  openDlg(`<h3>학생 설문 반영</h3><div class="sub">구글 설문 응답 시트를 내려받아(파일 → 다운로드 → .xlsx 또는 .csv) 올리거나, 시트를 통째로 복사해 붙여 넣어. 응답은 반·번호로 명단과 맞추고, 친구 이름은 명단의 실명으로 찾아. 교우 단계와 짝친구를 제안하면 네가 골라서 반영해.</div><div class="acts" style="justify-content:flex-start"><button class="btn" id="svF">응답 파일 고르기</button></div><textarea id="svT" placeholder="또는 응답 시트를 복사해 여기에 붙여넣기"></textarea><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="svGo">살펴보기</button></div>`);
+  openDlg(`<h3>학생 설문 반영</h3><div class="sub">구글 설문 응답 시트를 내려받아(파일 → 다운로드 → .xlsx 또는 .csv) 올리거나, 시트를 통째로 복사해 붙여 넣어. 응답은 반·번호로 명단과 맞추고, 친구 이름은 명단의 실명으로 찾아. 설문 결과와 제안을 학생별로 보여 주면, 관찰한 내용에 맞게 값을 고쳐서 반영해.</div><div class="acts" style="justify-content:flex-start"><button class="btn" id="svF">응답 파일 고르기</button></div><textarea id="svT" placeholder="또는 응답 시트를 복사해 여기에 붙여넣기"></textarea><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="svGo">살펴보기</button></div>`);
   $('#svF').onclick=()=>$('#sfile').click();
   $('#svGo').onclick=()=>surveyReview(analyzeSurvey($('#svT').value.split(/\r?\n/).map(r=>r.split('\t'))));
 };
