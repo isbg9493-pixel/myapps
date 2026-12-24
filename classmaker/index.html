@@ -523,7 +523,8 @@ function analyzeSurvey(rows){
     if(v(o.r,'c3')&&v(o.r,'c3')<=2&&v(o.r,'c4')&&v(o.r,'c4')<=2&&s.care===0)notes.push({s,t:'화 조절과 규칙 지키기가 어렵다고 스스로 답함'});
     hards.forEach(i=>{const h=String(o.r[i]||'').trim();if(!h||/^(없|x|X|-|아니)/.test(h))return;const own=H[i].includes('우리 반'),lab=own?'우리 반에서 힘든 친구':H[i].includes('다른 반')?'다른 반에서 힘든 친구':'힘든 친구';
       const ys=[];h.split(/[,，、\n]+/).forEach(tok=>{tok=tok.trim();let y=tok&&find(tok,s,own);if(!y)tok.split(/\s+/).forEach(w=>{const z=w&&find(w,s,own);if(z&&!ys.includes(z))ys.push(z)});else if(!ys.includes(y))ys.push(y)});
-      notes.push({s,t:lab+': '+h,ys:ys.filter(y=>y!==s)})});
+      const wi=H.findIndex(x=>x.includes('어떤 점이 힘든')&&x.includes(own?'우리 반':'다른 반')),wy=wi>=0?String(o.r[wi]||'').trim():'';
+      notes.push({s,t:lab+': '+h+(wy?' — 까닭: '+wy:' — 까닭을 적지 않음'),ys:ys.filter(y=>y!==s)})});
   });
   res.sort((a,b)=>(b.h.length>0)-(a.h.length>0)||a.s.cls-b.s.cls||(+a.s.num||0)-(+b.s.num||0));
   return {res,notes,n:res.length,unk,miss,none:S.students.length-res.length};

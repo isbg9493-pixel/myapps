@@ -29,6 +29,7 @@ function makeSurvey() {
   form.setDescription(
     '새 학년 반을 정할 때 참고만 하는 설문이에요.\n\n' +
     '· 정답이 없어요. 요즘의 내 모습을 솔직하게 골라 주세요.\n' +
+    '· 장난으로 답하지 마세요. 반을 정하는 데 쓰는 중요한 자료예요.\n' +
     '· 내가 쓴 내용은 선생님만 봐요. 친구들에게 알려 주지 않아요.\n' +
     '· 5분쯤 걸려요.'
   );
@@ -124,7 +125,8 @@ function makeSurvey() {
   // ───── 4. 새 학년 ─────
   form.addPageBreakItem()
     .setTitle('4. 새 학년')
-    .setHelpText('선생님이 반을 정할 때 참고해요. 적은 대로 꼭 되는 것은 아니에요.');
+    .setHelpText('선생님이 반을 정할 때 참고해요. 적은 대로 꼭 되는 것은 아니에요.\n\n' +
+      '※ 친구 이름을 장난으로 적지 마세요. 적은 내용은 선생님이 하나하나 확인해요.');
 
   for (var p = 1; p <= PICK_COUNT; p++) {
     form.addTextItem()
@@ -139,8 +141,18 @@ function makeSurvey() {
     .setRequired(false);
 
   form.addParagraphTextItem()
+    .setTitle('(우리 반) 그 친구와 어떤 점이 힘든가요?')
+    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')
+    .setRequired(false);
+
+  form.addParagraphTextItem()
     .setTitle('다른 반에서 함께 지내기 힘든 친구가 있나요?')
     .setHelpText('있으면 반과 이름을 적어 주세요. 예) 2반 김하늘   없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')
+    .setRequired(false);
+
+  form.addParagraphTextItem()
+    .setTitle('(다른 반) 그 친구와 어떤 점이 힘든가요?')
+    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')
     .setRequired(false);
 
   form.addParagraphTextItem()
