@@ -118,6 +118,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
         <button class="btn sm" id="bTpl">엑셀 양식 받기</button>
         <button class="btn sm pri" id="bXls">엑셀 파일 올리기</button>
         <button class="btn sm" id="bPaste">엑셀에서 붙여넣기</button>
+        <button class="btn sm" id="bSurvey">학생 설문 반영</button>
         <button class="btn sm" id="bAdd">+ 한 명</button>
         <button class="btn sm" id="bSample">예시 데이터</button>
         <button class="btn sm" id="bLoad">작업 파일 열기</button>
@@ -192,6 +193,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 
 <!-- ───────── 4. 근거 보고서 ───────── -->
 <style>
+.sv{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}.sv td,.sv th{border-top:1px solid var(--soft);padding:7px 6px;text-align:left;vertical-align:top}.sv input{width:20px;height:20px;accent-color:var(--ac)}
 .rep h3{margin-top:26px;font-size:18px}.rep h3:first-child{margin-top:0}
 .rep table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
 .rep th,.rep td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
@@ -231,6 +233,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="busy" id="busy">고르게 나누는 중…</div>
 <datalist id="supL"><option value="건강"><option value="다문화"><option value="가정 사정"><option value="전입"></datalist>
+<input type="file" id="sfile" accept=".xlsx,.csv" hidden>
 <input type="file" id="xfile" accept=".xlsx,.csv,.tsv,.txt" multiple hidden>
 <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
@@ -340,7 +343,7 @@ const nm=s=>(S.showReal&&s.real)?s.real:s.nick;
 
 /* ============ 공용 창 ============ */
 function openDlg(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('[autofocus]');if(f)f.focus()}
-function closeDlg(){$('#ov').classList.remove('on');$('#dlg').innerHTML=''}
+function closeDlg(){$('#ov').classList.remove('on');$('#dlg').innerHTML='';$('#dlg').style.width=''}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.dataset.close!=null)closeDlg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 function ask(msg,yes,fn){openDlg(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="askY">${esc(yes)}</button></div>`);$('#askY').onclick=()=>{closeDlg();fn()}}
@@ -491,6 +494,63 @@ $('#bTpl').onclick=()=>{
   openDlg(`<h3>엑셀 양식</h3><div class="sub">시트가 3장이야. <b>명단</b>(여기에 적어) · <b>작성 예시</b>(경우별 예시 14줄) · <b>설명</b>(칸마다 뜻). 반마다 한 부씩 적어서 모은 뒤 ‘엑셀 파일 올리기’에서 여러 개를 한꺼번에 골라 올리면 돼. 다른 반 학생은 반-번호(2-7)로 적으면 자동으로 이어져.</div><div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="tplD">양식 받기 (.xlsx)</button></div><div class="sub" id="tplM" style="margin-top:8px"></div>`);
   $('#tplD').onclick=()=>{try{const bin=atob(TPL),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download='반편성_명단_양식.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);$('#tplM').textContent='받기를 시작했어. 안 받아지면 이 화면이 미리보기라서 그래. 깃헙 주소로 연 앱에서 받아.'}catch(err){$('#tplM').textContent='받지 못했어.'}};
 };
+/* ===== 학생 설문 반영: 응답 시트를 읽어 교우 단계·짝친구 등을 '제안'한다. 반영은 선생님이 고른 것만. ===== */
+const SC={'전혀 아니다':1,'아닌 편이다':2,'그런 편이다':3,'매우 그렇다':4};
+const QK={cls:'몇 반',num:'몇 번',f1:'마음 편히',f2:'함께 노는',f3:'새로운 친구',f4:'다투어도',f5:'속상하거나',rec:'쉬는 시간에 나는',s1:'대부분 이해',s5:'도움이 필요하다고',c1:'내 생각을 말한다',c3:'조절',c4:'규칙',c6:'이끄는',hard:'함께 지내기 힘들어서'};
+function parseCSV(t){const rows=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
+function analyzeSurvey(rows){
+  rows=rows.filter(r=>r.some(c=>String(c).trim()));if(rows.length<2)return null;
+  const H=rows[0].map(String),col={};for(const k in QK)col[k]=H.findIndex(h=>h.includes(QK[k]));
+  const picks=H.map((h,i)=>h.includes('같은 반이 되면 좋겠는')?i:-1).filter(i=>i>=0);
+  if(col.cls<0||col.num<0||col.f1<0)return null;
+  const norm=x=>String(x||'').replace(/\s/g,''),num=x=>parseInt(String(x).replace(/\D/g,''))||0,v=(r,k)=>col[k]<0?0:(SC[String(r[col[k]]||'').trim()]||0);
+  const latest=new Map(),unk=[];
+  rows.slice(1).forEach(r=>{const c=num(r[col.cls]),n=num(r[col.num]),s=S.students.find(x=>+x.cls===c&&+x.num===n);if(!s){unk.push(c+'반 '+n+'번');return}latest.set(s.id,{s,r})});
+  const find=(txt,self)=>{let m=txt.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);m=txt.match(/(\d+)\s*반/);const c=m?+m[1]:0,name=norm(txt.replace(/\d+\s*반/,'').replace(/\d+\s*번/,''));if(!name)return null;const cand=S.students.filter(x=>x!==self&&norm(x.real)===name);return (c&&cand.find(x=>+x.cls===c))||cand.find(x=>x.cls===self.cls)||cand[0]||null};
+  const res=[...latest.values()],got=new Map(),pk=new Map();let miss=0;
+  res.forEach(o=>{o.p=[];picks.forEach(i=>{const t=String(o.r[i]||'').trim();if(!t)return;const y=find(t,o.s);if(y&&y!==o.s){if(!o.p.includes(y)){o.p.push(y);got.set(y.id,(got.get(y.id)||0)+1)}}else miss++});pk.set(o.s.id,o.p)});
+  const out=[],notes=[],SL=['','어려움','보통','좋음'];
+  res.forEach(o=>{const s=o.s,g=got.get(s.id)||0,f=[v(o.r,'f1'),v(o.r,'f2'),v(o.r,'f3'),v(o.r,'f4')].filter(Boolean),f5=v(o.r,'f5');
+    const fr=f.length||f5?(f.reduce((a,b)=>a+b,0)+(f5?5-f5:0))/(f.length+(f5?1:0)):3;
+    const alone=col.rec>=0&&String(o.r[col.rec]||'').includes('혼자 있을 때가 많다');
+    s.sq={fr:+fr.toFixed(1),got:g};
+    const why=[];if(fr<=2.25)why.push('친구 문항 평균 '+fr.toFixed(1)+'/4');if(alone)why.push('놀고 싶은데 혼자 있을 때가 많다고 답함');if(f5>=3&&g===0)why.push('친구 때문에 힘들다고 답했고 아무에게도 적히지 않음');else if(g===0&&fr<3)why.push('아무에게도 적히지 않음');
+    const soc=why.length?1:(fr>=3.5&&g>=2)?3:2;
+    if(soc!==s.soc)out.push({s,k:'soc',val:soc,txt:'교우 '+SL[s.soc]+' → '+SL[soc],why:soc===1?why.join(', '):'친구 문항 평균 '+fr.toFixed(1)+'/4, '+g+'명에게 적힘',on:soc===1});
+    if(soc===1||s.soc===1){const mut=o.p.find(y=>(pk.get(y.id)||[]).includes(s)),b=mut||o.p[0];if(b&&b.id!==s.buddy)out.push({s,k:'buddy',val:b.id,txt:'짝친구 → '+nm(b),why:mut?'서로 같은 반이 되고 싶다고 적음':'본인이 가장 먼저 적은 친구 (상대는 적지 않음)',on:true})}
+    if(v(o.r,'s5')>=3&&v(o.r,'s1')&&v(o.r,'s1')<=2&&s.acad!==1)out.push({s,k:'acad',val:1,txt:'학습 → 하 (지원 필요)',why:'수업 이해가 어렵고 도움이 필요하다고 답함. 관찰과 맞을 때만 반영해',on:false});
+    if(v(o.r,'c6')>=3&&v(o.r,'c1')>=3&&v(o.r,'c4')>=3&&g>=3&&!s.lead)out.push({s,k:'lead',val:true,txt:'리더로 표시',why:'이끄는 것을 좋아한다고 답했고 '+g+'명에게 적힘',on:false});
+    if(v(o.r,'c3')&&v(o.r,'c3')<=2&&v(o.r,'c4')&&v(o.r,'c4')<=2&&s.care===0)notes.push({s,t:'화 조절과 규칙 지키기가 어렵다고 스스로 답함'});
+    const h=col.hard>=0?String(o.r[col.hard]||'').trim():'';if(h)notes.push({s,t:'힘든 친구로 적은 내용: '+h});
+  });
+  out.sort((a,b)=>(b.on-a.on)||a.s.cls-b.s.cls||(+a.s.num||0)-(+b.s.num||0));
+  return {out,notes,n:res.length,unk,miss,none:S.students.length-res.length};
+}
+function surveyReview(A){
+  if(!A)return tell('설문 응답 시트가 아닌 것 같아. 첫 줄에 문항 제목이 있는 응답 시트를 그대로 올려.');
+  $('#dlg').style.width='min(920px,100%)';
+  openDlg(`<h3>학생 설문 반영 제안</h3>
+<div class="sub">응답 ${A.n}명 · 응답 없음 ${A.none}명${A.unk.length?` · 명단에 없는 응답 ${A.unk.length}건(${esc(A.unk.slice(0,5).join(', '))}${A.unk.length>5?' …':''})`:''}${A.miss?` · 누구인지 못 찾은 친구 이름 ${A.miss}건`:''}. 설문은 참고 자료야. 관찰과 맞는 것만 체크해서 반영해. ‘어려움’으로 바꾸는 것과 짝친구만 미리 체크해 뒀고, 나머지는 꺼 뒀어.</div>
+${A.out.length?`<table class="sv"><tr><th></th><th>학생</th><th>제안</th><th>근거</th></tr>${A.out.map((o,i)=>`<tr><td><input type="checkbox" data-i="${i}"${o.on?' checked':''} aria-label="반영"></td><td style="white-space:nowrap">${esc(nm(o.s))}<div class="sub">${o.s.cls}반</div></td><td style="white-space:nowrap"><b>${esc(o.txt)}</b></td><td>${esc(o.why)}</td></tr>`).join('')}</table>`:'<div class="note">지금 명단과 다른 점이 없어. 바꿀 것이 없어.</div>'}
+${A.notes.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">따로 살펴볼 내용 ${A.notes.length}건 (자동 반영 안 함)</summary><ul class="why">${A.notes.map(n=>`<li><b>${esc(nm(n.s))}</b> (${n.s.cls}반) — ${esc(n.t)}</li>`).join('')}</ul><div class="sub">‘힘든 친구’는 사실을 확인한 뒤 필요하면 아래 ‘특이사항·교우 관계’에서 분리로 직접 등록해.</div></details>`:''}
+<div class="acts"><button class="btn" data-close>닫기</button><button class="btn pri" id="svOk"${A.out.length?'':' disabled'}>체크한 것 반영</button></div>`);
+  $('#svOk').onclick=()=>{
+    const pick=[...$('#dlg').querySelectorAll('input[data-i]:checked')].map(c=>A.out[+c.dataset.i]);
+    pick.filter(o=>o.k!=='buddy').forEach(o=>{o.s[o.k]=o.val;if(o.k==='soc'&&o.val!==1)o.s.buddy=0});
+    let n=pick.filter(o=>o.k!=='buddy').length;
+    pick.filter(o=>o.k==='buddy').forEach(o=>{if(o.s.soc===1){o.s.buddy=o.val;n++}});
+    touch();closeDlg();renderTable();tell(n+'건을 명단에 반영했어.');
+  };
+}
+$('#bSurvey').onclick=()=>{
+  if(!S.students.length)return tell('먼저 학생 명단을 넣어. 설문 응답은 반·번호로 명단과 맞춰.');
+  openDlg(`<h3>학생 설문 반영</h3><div class="sub">구글 설문 응답 시트를 내려받아(파일 → 다운로드 → .xlsx 또는 .csv) 올리거나, 시트를 통째로 복사해 붙여 넣어. 응답은 반·번호로 명단과 맞추고, 친구 이름은 명단의 실명으로 찾아. 교우 단계와 짝친구를 제안하면 네가 골라서 반영해.</div><div class="acts" style="justify-content:flex-start"><button class="btn" id="svF">응답 파일 고르기</button></div><textarea id="svT" placeholder="또는 응답 시트를 복사해 여기에 붙여넣기"></textarea><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="svGo">살펴보기</button></div>`);
+  $('#svF').onclick=()=>$('#sfile').click();
+  $('#svGo').onclick=()=>surveyReview(analyzeSurvey($('#svT').value.split(/\r?\n/).map(r=>r.split('\t'))));
+};
+$('#sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const buf=await f.arrayBuffer();surveyReview(analyzeSurvey(/\.xlsx$/i.test(f.name)?(await readXlsx(buf)).split('\n').map(r=>r.split('\t')):parseCSV(new TextDecoder().decode(buf).replace(/^\ufeff/,''))))}
+  catch(err){tell('파일을 읽지 못했어. .xlsx나 .csv로 내려받은 응답 시트인지 확인해.')}};
 function sample(){
   const R=rng(20261224),sn='김이박최정강조윤장임한오서신권황안송류홍'.split(''),gn=['하늘','바다','서준','지우','민서','도윤','하윤','시우','예린','주원','수아','건우','다은','유준','채원','현우','서연','지호','소율','은우','가온','나래','다온','라온','마루','보람','새봄','아름','한결','해솔'];
   S.students=[];S.rels=[];S.pend=[];S.manual={};S.log=[];S.done=false;S.stale=false;
@@ -606,6 +666,7 @@ function studentDlg(id){
   openDlg(`<h3>${esc(nm(s))} <span class="sub">${CN[s.to]}반 · 현재 ${s.cls}반 · ${s.sex}</span></h3>
 <div class="${S.hideAttr?'hide':''}">${badges(s)}</div>
 <b style="display:block;margin-top:12px">배정 근거</b><ul class="why">${explain(s).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+${s.sq?`<div class="sub" style="margin-top:8px">학생 설문: 친구 문항 평균 ${s.sq.fr}/4 · ${s.sq.got}명에게 ‘같은 반이 되고 싶은 친구’로 적힘</div>`:''}
 ${s.note?`<div class="sub" style="margin-top:8px">비고: ${esc(s.note)}</div>`:''}
 <b style="display:block;margin-top:16px">다른 반으로 옮기기</b>
 <select id="mTo" aria-label="옮길 반"><option value="">옮길 반 고르기</option>${CN.slice(0,K).map((c,k)=>k===s.to?'':`<option value="${k}">${c}반으로</option>`).join('')}</select>
