@@ -147,6 +147,10 @@ table.in input:not([type=checkbox]),table.in select{width:100%;border:1px solid 
 table.in input:not([type=checkbox]):hover,table.in select:hover{border-color:var(--line)}
 table.in input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 td.nick{font-weight:600;white-space:nowrap;padding-left:10px!important}
+/* 옆으로 밀어도 이름 칸은 왼쪽에 붙어 있게 */
+table.in.mask td:nth-child(1),table.in.mask th:nth-child(1),table.in:not(.mask) td:nth-child(2),table.in:not(.mask) th:nth-child(2){position:sticky;left:0;z-index:2;background:var(--card);box-shadow:6px 0 8px -6px rgba(0,0,0,.25)}
+table.in.mask th:nth-child(1),table.in:not(.mask) th:nth-child(2){z-index:3;background:var(--soft)}
+table.in:not(.mask) td:nth-child(2) input{font-weight:600}
 .mask input.real:not(:focus){-webkit-text-security:disc;text-security:disc}
 table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 .relcell{border:1px dashed var(--line);border-radius:8px;background:none;cursor:pointer;min-height:34px;width:100%;text-align:left;padding:4px 6px;display:block;font-size:13px;line-height:1.9}
