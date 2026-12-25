@@ -131,7 +131,7 @@ function makeSurvey() {
   for (var p = 1; p <= PICK_COUNT; p++) {
     form.addTextItem()
       .setTitle('새 학년에 같은 반이 되면 좋겠는 친구 ' + p)
-      .setHelpText('반과 이름을 함께 적어 주세요. 예) 2반 김하늘' + (p === 1 ? '' : '  (없으면 비워 두세요)'))
+      .setHelpText('한 칸에 한 명만, 반과 이름을 정확하게 적어 주세요. 예) 2반 김하늘' + (p === 1 ? '\n적은 친구 가운데 한 명 이상과 같은 반이 되도록 선생님이 살펴봐요. 그래서 정말 친한 친구를 적어야 해요.' : '  (없으면 비워 두세요)'))
       .setRequired(p === 1);
   }
 

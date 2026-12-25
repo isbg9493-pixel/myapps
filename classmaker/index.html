@@ -84,7 +84,7 @@ section.step{display:none}section.step.on{display:block}
     </div>
     <div class="card">
       <h3>편성 원칙</h3>
-      <ol style="margin:8px 0 10px;padding-left:20px"><li>성비는 학년 전체 남녀 수 기준으로 최대한 같게</li><li>생활지도가 필요한 학생은 최대한 흩기</li><li>교우 관계가 어려운 학생은 친한 친구(짝 친구) 붙여 주기</li><li>학습 지원이 필요한 학생은 골고루</li><li>특수교육대상 학생도 반마다 최대한 고르게</li></ol>
+      <ol style="margin:8px 0 10px;padding-left:20px"><li>성비는 학년 전체 남녀 수 기준으로 최대한 같게</li><li>생활지도가 필요한 학생은 최대한 흩기</li><li>교우 관계가 어려운 학생은 친한 친구(짝 친구) 붙여 주기</li><li>학습 지원이 필요한 학생은 골고루</li><li>특수교육대상 학생도 반마다 최대한 고르게</li><li>설문에 적은 친구 한 명 이상과 같은 반 (설문을 쓸 때)</li></ol>
       <div class="sub" style="margin-bottom:8px"><b>특이사항</b> 학교폭력 관련 학생끼리는 어떤 경우에도 같은 반에 두지 않아(명단 탭 ‘특이사항·교우 관계’에서 설정). 전교회장·전교부회장도 서로 다른 반에 둬(명단의 ‘리더·임원’ 칸). 이름이 같은 학생은 명단을 넣을 때 자동으로 찾아 다른 반에 둬.</div>
       <div class="sub">아래 강도는 이 원칙에 맞춘 기본값이야(0 고려 안 함 ~ 5 가장 강함). ‘분리’ 관계는 언제나 최우선. <button class="btn sm" id="wReset" style="margin-left:6px">기본값으로</button></div>
       <div id="weights"></div>
@@ -175,6 +175,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
     <div class="tblwrap"><table class="in mask" id="tbl"><thead><tr>
       <th>가명</th><th style="min-width:90px">실명(선택)</th><th style="width:62px">현재 반</th><th style="width:60px">번호</th><th style="width:66px">성별</th><th style="width:70px">학습</th><th style="width:110px">생활지도</th><th style="width:84px">교우</th><th style="min-width:130px">짝 친구</th><th>특수</th><th>배려</th><th style="min-width:130px">배려 사유</th><th style="width:124px">리더·임원</th><th style="width:84px">반 고정</th><th style="min-width:120px">비고</th><th></th>
     </tr></thead><tbody></tbody></table></div>
+    <div id="calib"></div>
     <div class="sub" style="margin-top:10px">학습: 상·중·하(하 = 학습 지원이 필요한 학생) / 생활지도: 0 해당 없음 · 1 관심 · 2 집중 · 3 최우선 / 교우: ‘어려움’으로 두면 같은 반에 붙여 줄 짝 친구를 고를 수 있어 / 특수: 특수교육대상 / 배려: 따로 살필 사정이 있으면 체크하고 사유를 적어(건강·다문화·가정 사정 등 갈래만, 병명 같은 자세한 내용은 적지 마). 같은 사유끼리도 고르게 나눠 / 리더·임원: 전교회장·전교부회장은 서로 다른 반이 돼</div>
   </div>
   <div class="card">
@@ -254,6 +255,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
           <span class="seg" id="viewSeg" role="group" aria-label="보기 방식"><button data-v="list">목록</button><button data-v="card">카드</button></span>
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="hideAttr" style="width:18px;height:18px"> 속성 가리기</label>
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="showReal2" style="width:18px;height:18px"> <b>실명 모드</b></label>
+          <button class="btn sm" id="bRefit" hidden>손댄 학생은 두고 나머지 다시 맞추기</button>
           <button class="btn sm" id="bAlt">다른 안 보기</button>
           <button class="btn sm pri" data-go="5">보고서</button>
         </div>
@@ -340,8 +342,10 @@ function buildModel(S){
   add('cSum',4*g(w.care),s=>s.care);
   add('cHi',8*g(w.care),s=>s.care>=2?1:0);
   add('c3',20*g(w.care),s=>s.care===3?1:0);
-  add('socLo',8*g(w.soc),s=>s.soc===1?1:0);
-  add('load',3*g(w.care),s=>s.care+(s.sped?2:0)+(s.sup?1:0));
+  add('socLo',20*g(w.soc),s=>s.soc===1?1:0);
+  add('load',4*g(w.care),s=>s.care+(s.sped?2:0)+(s.sup?1:0)+(s.acad===1?1:0)+(s.soc===1?1:0));
+  add('mCare',4*g(w.care),s=>s.sex==='남'&&s.care>=2?1:0);
+  add('mLow',4*g(w.acad),s=>s.sex==='남'&&s.acad===1?1:0);
   add('sped',30*g(w.sped),s=>s.sped?1:0);
   add('sup',6*g(w.sup),s=>s.sup?1:0);
   add('lead',4*g(w.lead),s=>s.lead?1:0);
@@ -354,31 +358,40 @@ function buildModel(S){
   const ex=[];st.forEach((s,i)=>{if(s.exec)ex.push(i)});for(let x=0;x<ex.length;x++)for(let y=x+1;y<ex.length;y++)link(ex[x],ex[y],'sep',1e5);
   const names=new Map();st.forEach((s,i)=>{const n=(s.real||'').replace(/\s/g,'');if(n){if(!names.has(n))names.set(n,[]);names.get(n).push(i)}});
   names.forEach(a=>{for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++)link(a[x],a[y],'sep',1e5)});
-  return {F,adj,N,K,lock:st.map(s=>(s.lock>=0&&s.lock<K)?s.lock:-1),st};
+  /* 설문에 적은 친구: '적은 친구 중 한 명 이상과 같은 반'이 안 되면 벌점 */
+  const useF=S.useSurvey&&S.survey,fr=st.map((s,i)=>useF?[...new Set((s.pk||[]).map(id=>idx.get(id)).filter(j=>j!=null&&j!==i))]:[]),rev=st.map(()=>[]);
+  fr.forEach((a,i)=>a.forEach(j=>rev[j].push(i)));
+  return {F,adj,N,K,lock:st.map(s=>(s.lock>=0&&s.lock<K)?s.lock:-1),st,fr,rev,wf:fr.some(a=>a.length)?22*g(w.soc):0};
 }
 function fullCost(M,a){
   let c=0;
   for(const f of M.F){const s=new Float64Array(M.K);for(let i=0;i<M.N;i++)s[a[i]]+=f.v[i];for(let k=0;k<M.K;k++)c+=f.w*(s[k]-f.m)**2}
   for(let i=0;i<M.N;i++)for(const e of M.adj[i])if(e.j>i){const same=a[e.j]===a[i];if(e.t==='tog'?!same:same)c+=e.w}
+  if(M.wf)for(let i=0;i<M.N;i++)if(M.fr[i].length&&!M.fr[i].some(j=>a[j]===a[i]))c+=M.wf;
   return c;
 }
-/* 담금질(여러 번 시작) + 마무리 다듬기 */
+/* 담금질(12번 새로 시작해 가장 고른 것을 고름) + 마무리 다듬기 */
 function solve(M,seed){
-  const {F,adj,N,K,st}=M,R=rng(seed*7919+13),free=[];
+  const {F,adj,N,K,st,fr,rev,wf}=M,R=rng(seed*7919+13),free=[];
   for(let i=0;i<N;i++)if(M.lock[i]<0)free.push(i);
   let best=null,bestC=Infinity;
-  for(let rs=0;rs<4;rs++){
+  for(let rs=0;rs<12;rs++){
     const a=new Int16Array(N);
     for(let i=0;i<N;i++)if(M.lock[i]>=0)a[i]=M.lock[i];
     const key=free.map(i=>[i,st[i].care*3+(st[i].sped?5:0)+st[i].acad*.5+R()]).sort((x,y)=>y[1]-x[1]);
     key.forEach(([i],n)=>{const r=Math.floor(n/K),p=n%K;a[i]=r%2?K-1-p:p});
     const sums=F.map(f=>{const s=new Float64Array(K);for(let i=0;i<N;i++)s[a[i]]+=f.v[i];return s});
     const pp=(i,c)=>{let p=0;for(const e of adj[i]){const same=a[e.j]===c;if(e.t==='tog'?!same:same)p+=e.w}return p};
-    const dMove=(i,q)=>{const p=a[i];let d=pp(i,q)-pp(i,p);for(let f=0;f<F.length;f++){const v=F[f].v[i];if(!v)continue;const s=sums[f],m=F[f].m,sp=s[p],sq=s[q];d+=F[f].w*((sp-v-m)**2+(sq+v-m)**2-(sp-m)**2-(sq-m)**2)}return d};
-    const doMove=(i,q)=>{const p=a[i];for(let f=0;f<F.length;f++){const v=F[f].v[i];if(v){sums[f][p]-=v;sums[f][q]+=v}}a[i]=q};
+    const fc=new Int16Array(N);if(wf)for(let i=0;i<N;i++)for(const j of fr[i])if(a[j]===a[i])fc[i]++;
+    const dMove=(i,q)=>{const p=a[i];let d=pp(i,q)-pp(i,p);
+      if(wf){if(fr[i].length){let nq=0;for(const j of fr[i])if(a[j]===q)nq++;d+=(nq?0:wf)-(fc[i]?0:wf)}for(const j of rev[i]){if(a[j]===p){if(fc[j]===1)d+=wf}else if(a[j]===q&&fc[j]===0)d-=wf}}
+      for(let f=0;f<F.length;f++){const v=F[f].v[i];if(!v)continue;const s=sums[f],m=F[f].m,sp=s[p],sq=s[q];d+=F[f].w*((sp-v-m)**2+(sq+v-m)**2-(sp-m)**2-(sq-m)**2)}return d};
+    const doMove=(i,q)=>{const p=a[i];for(let f=0;f<F.length;f++){const v=F[f].v[i];if(v){sums[f][p]-=v;sums[f][q]+=v}}
+      if(wf)for(const j of rev[i]){if(a[j]===p)fc[j]--;else if(a[j]===q)fc[j]++}
+      a[i]=q;if(wf){let n=0;for(const j of fr[i])if(a[j]===q)n++;fc[i]=n}};
     let c=fullCost(M,a);
     if(free.length>1){
-      const IT=30000,al=Math.exp(Math.log(.02/40)/IT);let T=40;
+      const IT=100000,al=Math.exp(Math.log(1/80)/IT);let T=80;
       for(let it=0;it<IT;it++,T*=al){
         const i=free[Math.floor(R()*free.length)];
         if(R()<.78){
@@ -488,7 +501,17 @@ function renderTable(){
   $('#svBanner').hidden=!S.survey||!S.useSurvey;if(S.survey)$('#svBanner').innerHTML=`학생 설문 응답 ${S.survey.length-1}건 보관 중 · ${S.svInfo?'명단에 반영함':S.students.length?'아직 반영 전':'관찰 엑셀을 올리면 합쳐서 보여 줄게'} <button class="btn sm" id="svOpen" style="margin-left:8px">합쳐 보기</button>`;
   renderRels();renderReady();
 }
-function renderReady(){
+/* 눈높이 점검표: 현재 반(= 적은 선생님)마다 기준이 크게 다르지 않은지 편성 전에 견줘 본다 */
+function renderCalib(){
+  const cs=[...new Set(S.students.map(s=>s.cls))].sort((a,b)=>a-b),box=$('#calib');
+  if(cs.length<2||S.students.length<cs.length*4){box.innerHTML='';return}
+  const rows=[['생활지도 1단계',s=>s.care===1],['생활지도 2단계',s=>s.care===2],['생활지도 3단계',s=>s.care===3],['학습 상',s=>s.acad===3],['학습 하',s=>s.acad===1],['교우 어려움',s=>s.soc===1],['교우 좋음',s=>s.soc===3],['배려',s=>s.sup],['리더·임원',s=>s.lead]];
+  const n=cs.map(c=>S.students.filter(s=>s.cls===c).length),wasOpen=box.querySelector('details')?box.querySelector('details').open:null;let flags=0;
+  const body=rows.map(([l,fn])=>{const v=cs.map(c=>S.students.filter(s=>s.cls===c&&fn(s)).length);
+    return `<tr><td class="l">${l}</td>${v.map((x,i)=>{const o=v.filter((_,j)=>j!==i),m=o.reduce((a,b)=>a+b,0)/o.length,odd=(x-m>=3&&x>=2*m)||(m-x>=3&&m>=2*x);if(odd)flags++;return `<td${odd?' class="j bad" style="background:var(--badbg)"':''}>${x}</td>`}).join('')}</tr>`}).join('');
+  box.innerHTML=`<details style="margin-top:12px"${(wasOpen===null?flags:wasOpen)?' open':''}><summary style="cursor:pointer;font-weight:700">눈높이 점검표 ${flags?`<span class="tag sep">살펴볼 칸 ${flags}개</span>`:'<span class="sub">반마다 기준이 비슷해 보여</span>'}</summary><div class="rep scroll"><table><tr><th>현재 반</th>${cs.map((c,i)=>`<th>${c}반 <span class="sub">${n[i]}명</span></th>`).join('')}</tr>${body}</table></div><div class="sub" style="margin-top:6px">선생님마다 기준이 다르면 고르게 나눠도 실제로는 치우쳐. 빨간 칸은 한 반만 유독 많거나 적은 곳이야. 정말 그런 반인지, 기준이 달랐던 건지 편성 전에 서로 맞춰 봐.</div></details>`;
+}
+function renderReady(){renderCalib();
   const n=S.students.length;$('#cnt').textContent=n?n+'명':'';
   $('#readyMsg').textContent=n<S.K*2?`학생이 ${S.K*2}명 이상이어야 ${S.K}학급으로 나눌 수 있어.`:`${n}명을 ${S.K}학급으로 나눠. 한 반에 약 ${Math.round(n/S.K)}명.`;
   $('#bRun').disabled=$('#bRun2').disabled=n<S.K*2;$('#readyMsg2').textContent=$('#readyMsg').textContent;
@@ -502,7 +525,7 @@ $('#tbl').addEventListener('change',e=>{
   if(f==='lock'&&isNaN(parseInt(e.target.value)))s.lock=-1;
   if(f==='soc'){if(s.soc!==1)s.buddy=0;tr.outerHTML=rowHTML(s)}
   if(f==='sup'){if(!s.sup)s.supWhy='';tr.outerHTML=rowHTML(s);if(s.sup){const i=$(`#tbl tr[data-id="${s.id}"] [data-f=supWhy]`);if(i)i.focus()}}
-  touch();if(f==='real'||f==='cls'||f==='num')renderRels();
+  touch();if(f==='real'||f==='cls'||f==='num'||f==='buddy'||f==='soc')renderRels();renderReady();
 });
 $('#tbl').addEventListener('click',e=>{if(e.target.dataset.del==null)return;const id=+e.target.closest('tr').dataset.id;S.students=S.students.filter(s=>s.id!==id);S.rels=S.rels.filter(r=>r.a!==id&&r.b!==id);S.students.forEach(x=>{if(x.buddy===id)x.buddy=0});touch();renderTable()});
 $('#bAdd').onclick=()=>{const last=S.students[S.students.length-1];S.students.push(newStudent(last?{cls:last.cls,num:(parseInt(last.num)||0)+1}:{num:1}));touch();renderTable();const r=$('#tbl tbody tr:last-child input.real');if(r)r.focus()};
@@ -539,7 +562,7 @@ $('#bPaste').onclick=()=>{
 function findRef(tok,self){
   const m=tok.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
   if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);
-  const c=S.students.filter(x=>x!==self&&x.real&&x.real===tok);
+  const c=S.students.filter(x=>x!==self&&x.real&&x.real===tok).sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0));
   return c.find(x=>x.cls===self.cls)||c[0];
 }
 function resolveAll(){
@@ -601,11 +624,12 @@ function analyzeSurvey(rows){
   const picks=H.map((h,i)=>h.includes('같은 반이 되면 좋겠는')?i:-1).filter(i=>i>=0),hards=H.map((h,i)=>h.includes('함께 지내기 힘')?i:-1).filter(i=>i>=0);
   if(col.cls<0||col.num<0||col.f1<0)return null;
   const norm=x=>String(x||'').replace(/\s/g,''),num=x=>parseInt(String(x).replace(/\D/g,''))||0,v=(r,k)=>col[k]<0?0:(SC[String(r[col[k]]||'').trim()]||0);
+  S.students.forEach(x=>delete x.pk);
   const latest=new Map(),unk=[];
   rows.slice(1).forEach(r=>{const c=num(r[col.cls]),n=num(r[col.num]),s=S.students.find(x=>+x.cls===c&&+x.num===n);if(!s){unk.push(c+'반 '+n+'번');return}latest.set(s.id,{s,r})});
-  const find=(txt,self,own)=>{let m=txt.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);m=txt.match(/(\d+)\s*반/);const c=m?+m[1]:0,name=norm(txt.replace(/\d+\s*반/,'').replace(/\d+\s*번/,''));if(!name)return null;const cand=S.students.filter(x=>x!==self&&norm(x.real)===name);return (c&&cand.find(x=>+x.cls===c))||cand.find(x=>x.cls===self.cls)||(own?null:cand[0])||null};
+  const find=(txt,self,own)=>{let m=txt.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return S.students.find(x=>+x.cls===+m[1]&&+x.num===+m[2]);m=txt.match(/(\d+)\s*반/);const c=m?+m[1]:0,name=norm(txt.replace(/\d+\s*반/,'').replace(/\d+\s*번/,''));if(!name)return null;const cand=S.students.filter(x=>x!==self&&norm(x.real)===name).sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0));return (c&&cand.find(x=>+x.cls===c))||cand.find(x=>x.cls===self.cls)||(own?null:cand[0])||null};
   const res=[...latest.values()],got=new Map(),pk=new Map(),by=new Map();let miss=0;
-  res.forEach(o=>{o.p=[];picks.forEach(i=>{const t=String(o.r[i]||'').trim();if(!t)return;const y=find(t,o.s);if(y&&y!==o.s){if(!o.p.includes(y)){o.p.push(y);got.set(y.id,(got.get(y.id)||0)+1);if(!by.has(y.id))by.set(y.id,[]);by.get(y.id).push(o.s)}}else miss++});pk.set(o.s.id,o.p)});
+  res.forEach(o=>{o.p=[];picks.forEach(i=>{const t=String(o.r[i]||'').trim();if(!t)return;const y=find(t,o.s);if(y&&y!==o.s){if(!o.p.includes(y)){o.p.push(y);got.set(y.id,(got.get(y.id)||0)+1);if(!by.has(y.id))by.set(y.id,[]);by.get(y.id).push(o.s)}}else miss++});pk.set(o.s.id,o.p);o.s.pk=o.p.map(y=>y.id)});
   const notes=[],SL=['','어려움','보통','좋음'];
   res.forEach(o=>{const s=o.s,g=got.get(s.id)||0,f=[v(o.r,'f1'),v(o.r,'f2'),v(o.r,'f3'),v(o.r,'f4')].filter(Boolean),f5=v(o.r,'f5');
     const fr=f.length||f5?(f.reduce((a,b)=>a+b,0)+(f5?5-f5:0))/(f.length+(f5?1:0)):3;
@@ -685,8 +709,8 @@ $('#svSample').onclick=()=>{
   S.students.length?ask('예시 설문은 예시 학생 명단과 짝이야. 지금 명단을 지우고 예시 명단과 설문을 함께 넣을까?','예시 넣기',f):f();
 };
 $('#svGo').onclick=()=>takeSurvey(($('#svT').value.split(/\r?\n/).map(r=>r.split('\t'))));
-$('#svDrop').onclick=()=>ask('받아 둔 설문 응답을 뺄까? 이미 명단에 반영한 값은 그대로 남아.','설문 빼기',()=>{S.survey=null;S.svInfo=null;S.students.forEach(x=>delete x.sq);renderTable();renderSurveyTab()});
-const GAS="/**\n * 새 학년 반 편성 학생 자기 설문 — 구글 설문지를 한 번에 만드는 스크립트\n *\n * 쓰는 법\n *  1) script.google.com → 새 프로젝트 → 이 코드를 통째로 붙여 넣기\n *  2) 아래 설정(학년·학급 수·한 반 최대 번호)을 우리 학년에 맞게 고치기\n *  3) 위쪽 함수 선택에서 makeSurvey 고르고 ▶ 실행 (처음 한 번 권한 허용)\n *  4) 아래 '실행 로그'에 나오는 주소 두 개 확인\n *     - 학생용 주소: 아이들에게 줄 주소\n *     - 편집 주소: 선생님이 문항을 고치는 주소\n *  응답은 설문지와 같은 이름의 스프레드시트에 쌓인다(내 드라이브).\n *\n * 다시 실행하면 설문지가 하나 더 만들어진다. 한 번만 실행할 것.\n */\n\n// ───── 설정 ─────\nvar GRADE = 5;          // 지금 학년\nvar CLASS_COUNT = 3;    // 지금 학년 학급 수\nvar MAX_NUMBER = 30;    // 한 반 최대 번호\nvar PICK_COUNT = 3;     // '같은 반이 되고 싶은 친구'를 몇 명까지 적게 할지\n\n// 4단계 답 (가운데 값이 없어 아이들이 한쪽을 고르게 된다)\nvar SCALE = ['전혀 아니다', '아닌 편이다', '그런 편이다', '매우 그렇다'];\n\nfunction makeSurvey() {\n  var title = GRADE + '학년 새 학년 준비 설문';\n  var form = FormApp.create(title);\n\n  form.setDescription(\n    '새 학년 반을 정할 때 참고만 하는 설문이에요.\\n\\n' +\n    '· 정답이 없어요. 요즘의 내 모습을 솔직하게 골라 주세요.\\n' +\n    '· 장난으로 답하지 마세요. 반을 정하는 데 쓰는 중요한 자료예요.\\n' +\n    '· 내가 쓴 내용은 선생님만 봐요. 친구들에게 알려 주지 않아요.\\n' +\n    '· 5분쯤 걸려요.'\n  );\n  form.setProgressBar(true);\n  form.setCollectEmail(false);\n  form.setAllowResponseEdits(false);\n  form.setShowLinkToRespondAgain(false);\n  form.setConfirmationMessage('다 했어요. 솔직하게 답해 줘서 고마워요!');\n\n  // ───── 나는 누구 ─────\n  var classes = [];\n  for (var c = 1; c <= CLASS_COUNT; c++) classes.push(c + '반');\n  form.addListItem().setTitle('나는 몇 반인가요?').setChoiceValues(classes).setRequired(true);\n\n  var numbers = [];\n  for (var n = 1; n <= MAX_NUMBER; n++) numbers.push(n + '번');\n  form.addListItem().setTitle('나는 몇 번인가요?').setChoiceValues(numbers).setRequired(true);\n\n  form.addTextItem().setTitle('내 이름').setRequired(true);\n\n  // ───── 1. 친구 관계 ─────\n  form.addPageBreakItem()\n    .setTitle('1. 친구')\n    .setHelpText('요즘 친구들과 지내는 내 모습을 떠올리며 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('친구와 지내는 나')\n    .setRows([\n      '우리 반에 마음 편히 이야기할 수 있는 친구가 있다.',\n      '쉬는 시간에 함께 노는 친구가 있다.',\n      '새로운 친구를 사귀는 것이 어렵지 않다.',\n      '친구와 다투어도 다시 잘 지내게 된다.',\n      '요즘 친구 때문에 속상하거나 힘들 때가 많다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  form.addMultipleChoiceItem()\n    .setTitle('쉬는 시간에 나는 주로')\n    .setChoiceValues([\n      '여러 친구와 어울려 논다.',\n      '친한 친구 한두 명과 논다.',\n      '혼자 있는 것이 편하다.',\n      '함께 놀고 싶은데 혼자 있을 때가 많다.'\n    ])\n    .setRequired(true);\n\n  // ───── 2. 공부 ─────\n  form.addPageBreakItem()\n    .setTitle('2. 공부')\n    .setHelpText('잘하고 못하고를 보려는 것이 아니에요. 내가 느끼는 대로 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('공부하는 나')\n    .setRows([\n      '수업 내용을 대부분 이해한다.',\n      '모르는 것이 있으면 선생님이나 친구에게 물어본다.',\n      '숙제나 해야 할 공부를 스스로 챙긴다.',\n      '수업 시간에 집중하는 편이다.',\n      '공부가 어려워서 도움이 필요하다고 느낀다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  var subjects = ['국어', '수학', '사회', '과학', '영어', '음악', '미술', '체육', '실과', '없다'];\n  form.addCheckboxItem()\n    .setTitle('자신 있는 과목을 골라 주세요. (여러 개 골라도 돼요)')\n    .setChoiceValues(subjects)\n    .setRequired(true);\n  form.addCheckboxItem()\n    .setTitle('어렵게 느끼는 과목을 골라 주세요. (여러 개 골라도 돼요)')\n    .setChoiceValues(subjects)\n    .setRequired(true);\n\n  // ───── 3. 함께 지내기 ─────\n  form.addPageBreakItem()\n    .setTitle('3. 함께 지내기')\n    .setHelpText('우리 반에서 지내는 내 모습을 떠올리며 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('반에서 지내는 나')\n    .setRows([\n      '모둠 활동을 할 때 내 생각을 말한다.',\n      '친구 생각이 나와 달라도 끝까지 듣는다.',\n      '화가 나도 말과 행동을 조절할 수 있다.',\n      '우리 반 규칙과 약속을 잘 지킨다.',\n      '도움이 필요한 친구를 보면 먼저 돕는다.',\n      '앞에 나서서 친구들을 이끄는 것을 좋아한다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  // ───── 4. 새 학년 ─────\n  form.addPageBreakItem()\n    .setTitle('4. 새 학년')\n    .setHelpText('선생님이 반을 정할 때 참고해요. 적은 대로 꼭 되는 것은 아니에요.\\n\\n' +\n      '※ 친구 이름을 장난으로 적지 마세요. 적은 내용은 선생님이 하나하나 확인해요.');\n\n  for (var p = 1; p <= PICK_COUNT; p++) {\n    form.addTextItem()\n      .setTitle('새 학년에 같은 반이 되면 좋겠는 친구 ' + p)\n      .setHelpText('반과 이름을 함께 적어 주세요. 예) 2반 김하늘' + (p === 1 ? '' : '  (없으면 비워 두세요)'))\n      .setRequired(p === 1);\n  }\n\n  form.addParagraphTextItem()\n    .setTitle('지금 우리 반에서 함께 지내기 힘든 친구가 있나요?')\n    .setHelpText('있으면 이름을 적어 주세요. 여러 명이면 쉼표(,)로 나눠요. 없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('(우리 반) 그 친구와 어떤 점이 힘든가요?')\n    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('다른 반에서 함께 지내기 힘든 친구가 있나요?')\n    .setHelpText('있으면 반과 이름을 적어 주세요. 예) 2반 김하늘   없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('(다른 반) 그 친구와 어떤 점이 힘든가요?')\n    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('새 학년을 앞두고 선생님께 하고 싶은 말이 있으면 적어 주세요.')\n    .setHelpText('걱정되는 것, 기대되는 것, 무엇이든 좋아요. 없으면 비워 두세요.')\n    .setRequired(false);\n\n  // ───── 응답 시트 연결 ─────\n  var ss = SpreadsheetApp.create(title + ' (응답)');\n  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());\n\n  // 새 설문지는 '게시'해야 응답을 받는 경우가 있어 한 번 눌러 준다(지원하지 않는 환경이면 건너뜀).\n  try {\n    if (typeof form.setPublished === 'function') form.setPublished(true);\n  } catch (e) {\n    Logger.log('게시 설정은 건너뜀: 편집 화면 오른쪽 위 [게시] 버튼을 직접 눌러 주세요.');\n  }\n\n  Logger.log('학생용 주소: ' + form.getPublishedUrl());\n  Logger.log('편집 주소: ' + form.getEditUrl());\n  Logger.log('응답 시트: ' + ss.getUrl());\n}\n";
+$('#svDrop').onclick=()=>ask('받아 둔 설문 응답을 뺄까? 이미 명단에 반영한 값은 그대로 남아.','설문 빼기',()=>{S.survey=null;S.svInfo=null;S.students.forEach(x=>{delete x.sq;delete x.pk});renderTable();renderSurveyTab()});
+const GAS="/**\n * 새 학년 반 편성 학생 자기 설문 — 구글 설문지를 한 번에 만드는 스크립트\n *\n * 쓰는 법\n *  1) script.google.com → 새 프로젝트 → 이 코드를 통째로 붙여 넣기\n *  2) 아래 설정(학년·학급 수·한 반 최대 번호)을 우리 학년에 맞게 고치기\n *  3) 위쪽 함수 선택에서 makeSurvey 고르고 ▶ 실행 (처음 한 번 권한 허용)\n *  4) 아래 '실행 로그'에 나오는 주소 두 개 확인\n *     - 학생용 주소: 아이들에게 줄 주소\n *     - 편집 주소: 선생님이 문항을 고치는 주소\n *  응답은 설문지와 같은 이름의 스프레드시트에 쌓인다(내 드라이브).\n *\n * 다시 실행하면 설문지가 하나 더 만들어진다. 한 번만 실행할 것.\n */\n\n// ───── 설정 ─────\nvar GRADE = 5;          // 지금 학년\nvar CLASS_COUNT = 3;    // 지금 학년 학급 수\nvar MAX_NUMBER = 30;    // 한 반 최대 번호\nvar PICK_COUNT = 3;     // '같은 반이 되고 싶은 친구'를 몇 명까지 적게 할지\n\n// 4단계 답 (가운데 값이 없어 아이들이 한쪽을 고르게 된다)\nvar SCALE = ['전혀 아니다', '아닌 편이다', '그런 편이다', '매우 그렇다'];\n\nfunction makeSurvey() {\n  var title = GRADE + '학년 새 학년 준비 설문';\n  var form = FormApp.create(title);\n\n  form.setDescription(\n    '새 학년 반을 정할 때 참고만 하는 설문이에요.\\n\\n' +\n    '· 정답이 없어요. 요즘의 내 모습을 솔직하게 골라 주세요.\\n' +\n    '· 장난으로 답하지 마세요. 반을 정하는 데 쓰는 중요한 자료예요.\\n' +\n    '· 내가 쓴 내용은 선생님만 봐요. 친구들에게 알려 주지 않아요.\\n' +\n    '· 5분쯤 걸려요.'\n  );\n  form.setProgressBar(true);\n  form.setCollectEmail(false);\n  form.setAllowResponseEdits(false);\n  form.setShowLinkToRespondAgain(false);\n  form.setConfirmationMessage('다 했어요. 솔직하게 답해 줘서 고마워요!');\n\n  // ───── 나는 누구 ─────\n  var classes = [];\n  for (var c = 1; c <= CLASS_COUNT; c++) classes.push(c + '반');\n  form.addListItem().setTitle('나는 몇 반인가요?').setChoiceValues(classes).setRequired(true);\n\n  var numbers = [];\n  for (var n = 1; n <= MAX_NUMBER; n++) numbers.push(n + '번');\n  form.addListItem().setTitle('나는 몇 번인가요?').setChoiceValues(numbers).setRequired(true);\n\n  form.addTextItem().setTitle('내 이름').setRequired(true);\n\n  // ───── 1. 친구 관계 ─────\n  form.addPageBreakItem()\n    .setTitle('1. 친구')\n    .setHelpText('요즘 친구들과 지내는 내 모습을 떠올리며 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('친구와 지내는 나')\n    .setRows([\n      '우리 반에 마음 편히 이야기할 수 있는 친구가 있다.',\n      '쉬는 시간에 함께 노는 친구가 있다.',\n      '새로운 친구를 사귀는 것이 어렵지 않다.',\n      '친구와 다투어도 다시 잘 지내게 된다.',\n      '요즘 친구 때문에 속상하거나 힘들 때가 많다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  form.addMultipleChoiceItem()\n    .setTitle('쉬는 시간에 나는 주로')\n    .setChoiceValues([\n      '여러 친구와 어울려 논다.',\n      '친한 친구 한두 명과 논다.',\n      '혼자 있는 것이 편하다.',\n      '함께 놀고 싶은데 혼자 있을 때가 많다.'\n    ])\n    .setRequired(true);\n\n  // ───── 2. 공부 ─────\n  form.addPageBreakItem()\n    .setTitle('2. 공부')\n    .setHelpText('잘하고 못하고를 보려는 것이 아니에요. 내가 느끼는 대로 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('공부하는 나')\n    .setRows([\n      '수업 내용을 대부분 이해한다.',\n      '모르는 것이 있으면 선생님이나 친구에게 물어본다.',\n      '숙제나 해야 할 공부를 스스로 챙긴다.',\n      '수업 시간에 집중하는 편이다.',\n      '공부가 어려워서 도움이 필요하다고 느낀다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  var subjects = ['국어', '수학', '사회', '과학', '영어', '음악', '미술', '체육', '실과', '없다'];\n  form.addCheckboxItem()\n    .setTitle('자신 있는 과목을 골라 주세요. (여러 개 골라도 돼요)')\n    .setChoiceValues(subjects)\n    .setRequired(true);\n  form.addCheckboxItem()\n    .setTitle('어렵게 느끼는 과목을 골라 주세요. (여러 개 골라도 돼요)')\n    .setChoiceValues(subjects)\n    .setRequired(true);\n\n  // ───── 3. 함께 지내기 ─────\n  form.addPageBreakItem()\n    .setTitle('3. 함께 지내기')\n    .setHelpText('우리 반에서 지내는 내 모습을 떠올리며 골라 주세요.');\n\n  form.addGridItem()\n    .setTitle('반에서 지내는 나')\n    .setRows([\n      '모둠 활동을 할 때 내 생각을 말한다.',\n      '친구 생각이 나와 달라도 끝까지 듣는다.',\n      '화가 나도 말과 행동을 조절할 수 있다.',\n      '우리 반 규칙과 약속을 잘 지킨다.',\n      '도움이 필요한 친구를 보면 먼저 돕는다.',\n      '앞에 나서서 친구들을 이끄는 것을 좋아한다.'\n    ])\n    .setColumns(SCALE)\n    .setRequired(true);\n\n  // ───── 4. 새 학년 ─────\n  form.addPageBreakItem()\n    .setTitle('4. 새 학년')\n    .setHelpText('선생님이 반을 정할 때 참고해요. 적은 대로 꼭 되는 것은 아니에요.\\n\\n' +\n      '※ 친구 이름을 장난으로 적지 마세요. 적은 내용은 선생님이 하나하나 확인해요.');\n\n  for (var p = 1; p <= PICK_COUNT; p++) {\n    form.addTextItem()\n      .setTitle('새 학년에 같은 반이 되면 좋겠는 친구 ' + p)\n      .setHelpText('한 칸에 한 명만, 반과 이름을 정확하게 적어 주세요. 예) 2반 김하늘' + (p === 1 ? '\\n적은 친구 가운데 한 명 이상과 같은 반이 되도록 선생님이 살펴봐요. 그래서 정말 친한 친구를 적어야 해요.' : '  (없으면 비워 두세요)'))\n      .setRequired(p === 1);\n  }\n\n  form.addParagraphTextItem()\n    .setTitle('지금 우리 반에서 함께 지내기 힘든 친구가 있나요?')\n    .setHelpText('있으면 이름을 적어 주세요. 여러 명이면 쉼표(,)로 나눠요. 없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('(우리 반) 그 친구와 어떤 점이 힘든가요?')\n    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('다른 반에서 함께 지내기 힘든 친구가 있나요?')\n    .setHelpText('있으면 반과 이름을 적어 주세요. 예) 2반 김하늘   없으면 비워 두세요. 선생님만 보고, 그 친구에게 알리지 않아요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('(다른 반) 그 친구와 어떤 점이 힘든가요?')\n    .setHelpText('위에 친구를 적었다면 까닭을 꼭 적어 주세요. 있었던 일을 사실대로, 장난스럽지 않게 써요.')\n    .setRequired(false);\n\n  form.addParagraphTextItem()\n    .setTitle('새 학년을 앞두고 선생님께 하고 싶은 말이 있으면 적어 주세요.')\n    .setHelpText('걱정되는 것, 기대되는 것, 무엇이든 좋아요. 없으면 비워 두세요.')\n    .setRequired(false);\n\n  // ───── 응답 시트 연결 ─────\n  var ss = SpreadsheetApp.create(title + ' (응답)');\n  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());\n\n  // 새 설문지는 '게시'해야 응답을 받는 경우가 있어 한 번 눌러 준다(지원하지 않는 환경이면 건너뜀).\n  try {\n    if (typeof form.setPublished === 'function') form.setPublished(true);\n  } catch (e) {\n    Logger.log('게시 설정은 건너뜀: 편집 화면 오른쪽 위 [게시] 버튼을 직접 눌러 주세요.');\n  }\n\n  Logger.log('학생용 주소: ' + form.getPublishedUrl());\n  Logger.log('편집 주소: ' + form.getEditUrl());\n  Logger.log('응답 시트: ' + ss.getUrl());\n}\n";
 $('#bGas').onclick=$('#bGas2').onclick=()=>showExport('설문지 만들기 스크립트',S.grade?GAS.replace('var GRADE = 5;','var GRADE = '+S.grade+';'):GAS,'반편성_학생설문_만들기.gs','script.google.com에서 새 프로젝트를 만들고 통째로 붙여 넣은 뒤, 맨 위 설정(학년·학급 수)을 고치고 makeSurvey를 실행해. 실행 로그에 학생용 주소가 나와.');
 $('#sfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const buf=await f.arrayBuffer();takeSurvey((/\.xlsx$/i.test(f.name)?(await readXlsx(buf)).split('\n').map(r=>r.split('\t')):parseCSV(new TextDecoder().decode(buf).replace(/^\ufeff/,''))))}
@@ -735,6 +759,8 @@ function renderRels(){
   const a=$('#rA').value,b=$('#rB').value;$('#rA').innerHTML=opt;$('#rB').innerHTML=opt;if(a)$('#rA').value=a;if(b)$('#rB').value=b;
   $('#rels').innerHTML=S.rels.map((r,i)=>{const x=byId(r.a),y=byId(r.b);if(!x||!y)return'';return `<div class="rel"><span><span class="tag ${r.t}">${RT[r.t]}</span> ${esc(nm(x))} ↔ ${esc(nm(y))} <span class="sub">${esc(r.why||'')}</span></span><button class="x" data-rdel="${i}" aria-label="관계 삭제">×</button></div>`}).join('')||'<div class="sub" style="padding:8px 0">아직 없어.</div>';
   const sn=sameNames();if(sn.length)$('#rels').innerHTML=sn.map(([x,y])=>`<div class="rel"><span><span class="tag sep">동명이인 분리</span> ${esc(nm(x))} (현재 ${x.cls}반) ↔ ${esc(nm(y))} (현재 ${y.cls}반) <span class="sub">이름이 같아 자동으로 걸림</span></span></div>`).join('')+($('#rels').textContent==='아직 없어.'?'':$('#rels').innerHTML);
+  const bm=new Map();S.students.forEach(x=>{if(x.soc===1&&x.buddy&&byId(x.buddy)){if(!bm.has(x.buddy))bm.set(x.buddy,[]);bm.get(x.buddy).push(x)}});
+  bm.forEach((a,id)=>{if(a.length>1)$('#rels').innerHTML+=`<div class="note">${esc(nm(byId(id)))}이(가) ${a.length}명(${a.map(x=>esc(nm(x))).join(', ')})의 짝친구로 잡혀 있어. 모두 붙이면 교우 관계가 어려운 아이가 한 반에 몰리니, 고르게 나누려고 일부는 떨어질 수 있어. 짝친구를 나눠 잡는 걸 권해.</div>`});
   resolveAll();if(S.pend.length)$('#rels').innerHTML+=`<div class="note">엑셀에 적힌 상대를 아직 찾지 못한 관계 ${S.pend.length}건${S.showReal?': '+S.pend.map(p=>{const x=byId(p.id);return esc((x?nm(x):'?')+' → '+p.tok+' ('+RT[p.t]+')')}).join(', '):' (실명 모드를 켜면 누구인지 보여)'}. 그 학생의 반 파일을 올리면 자동으로 이어져.</div>`;
 }
 $('#rAdd').onclick=()=>{const a=+$('#rA').value,b=+$('#rB').value;if(!a||!b||a===b)return tell('서로 다른 두 학생을 골라.');if(S.rels.some(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a)))return tell('이미 관계가 등록된 두 학생이야.');S.rels.push({a,b,t:$('#rT').value,why:$('#rWhy').value.trim()});$('#rWhy').value='';touch();renderRels()};
@@ -747,18 +773,27 @@ $('#bLoad').onclick=()=>{openDlg(`<h3>작업 파일 열기</h3><div class="sub">
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadJSON(r.result);r.readAsText(f);e.target.value=''};
 
 /* ============ 편성 실행 ============ */
-function run(){
+function run(keep){
   const clash=S.rels.find(r=>{if(r.t!=='sv')return false;const x=byId(r.a),y=byId(r.b);return x&&y&&x.lock>=0&&x.lock<S.K&&x.lock===y.lock});
   if(clash)return tell('학교폭력 분리로 묶인 두 학생이 같은 반에 고정돼 있어. ‘반 고정’을 먼저 풀어.');
   $('#busy').classList.add('on');
   setTimeout(()=>{
-    try{const M=buildModel(S),r=solve(M,S.seed);S.students.forEach((s,i)=>s.to=r.a[i]);S.manual={};S.log=[];S.done=true;S.stale=false;S.when=new Date().toLocaleString('ko-KR');}
+    try{
+      if(S.useSurvey&&S.survey)analyzeSurvey(S.survey);else S.students.forEach(x=>delete x.pk);
+      /* 명단을 올린 순서와 상관없이 같은 결과가 나오도록 반·번호 순으로 세워 놓고 계산한다 */
+      const ord=S.students.slice().sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0)||String(x.real).localeCompare(String(y.real),'ko')||x.id-y.id);
+      const M=buildModel({...S,students:ord});
+      if(keep)ord.forEach((s,i)=>{if(S.manual[s.id]!=null&&s.to>=0&&s.to<S.K)M.lock[i]=s.to});
+      const r=solve(M,S.seed);ord.forEach((s,i)=>s.to=r.a[i]);
+      if(!keep){S.manual={};S.log=[]}else S.log.push({t:new Date().toLocaleString('ko-KR'),note:'손댄 학생은 그대로 두고 나머지를 다시 맞춤'});
+      S.done=true;S.stale=false;S.when=new Date().toLocaleString('ko-KR');}
     finally{$('#busy').classList.remove('on')}
     renderResult();renderReport();go(4);
     if(relState().some(q=>q.r.t==='sv'&&!q.ok))tell('학교폭력 분리를 모두 지킬 수 없었어. 서로 떨어져야 하는 학생이 학급 수보다 많이 얽혀 있는지 확인해.');
   },40);
 }
-$('#bRun').onclick=$('#bRun2').onclick=run;
+$('#bRun').onclick=$('#bRun2').onclick=()=>run();
+$('#bRefit').onclick=()=>run(true);
 $('#bAlt').onclick=()=>{const f=()=>{S.seed=S.seed%99999+1;$('#seed').value=S.seed;run()};Object.keys(S.manual).length?ask('다른 안을 만들면 손으로 옮긴 기록이 사라져. 계속할까?','다른 안 보기',f):f()};
 
 /* ============ 통계 ============ */
@@ -773,7 +808,8 @@ function stats(){
     {l:'학습 평균',v:cnt(s=>s.acad).map((x,k)=>n[k]?x/n[k]:0),avg:1,sens:1},
     {l:'생활지도 단계 합',v:cnt(s=>s.care),wide:1,sens:1},{l:'생활지도 2단계 이상',v:cnt(s=>s.care>=2),sens:1},{l:'생활지도 3단계',v:cnt(s=>s.care===3),sens:1},{l:'교우 관계 어려움',v:cnt(s=>s.soc===1),sens:1},
     {l:'특수교육대상',v:cnt(s=>s.sped),sens:1},{l:'배려',v:cnt(s=>s.sup),sens:1},...[...new Set(st.filter(s=>s.sup&&s.supWhy).map(s=>s.supWhy))].sort().map(r=>({l:'배려 – '+r,v:cnt(s=>s.sup&&s.supWhy===r),sens:1})),{l:'리더·임원',v:cnt(s=>s.lead)},...(st.some(s=>s.exec)?[{l:'전교임원',v:cnt(s=>s.exec>0)}]:[]),
-    {l:'지도 부담 지수',v:cnt(s=>s.care+(s.sped?2:0)+(s.sup?1:0)),wide:1,sens:1,tip:'생활지도 단계 + 특수 2 + 배려 1'},
+    {l:'지도 부담 지수',v:cnt(s=>s.care+(s.sped?2:0)+(s.sup?1:0)+(s.acad===1?1:0)+(s.soc===1?1:0)),wide:1,sens:1,tip:'생활지도 단계 + 특수 2 + 배려 1 + 학습 하 1 + 교우 어려움 1'},
+    {l:'학습 하 남학생',v:cnt(s=>s.sex==='남'&&s.acad===1),sens:1},{l:'생활지도 2단계 이상 남학생',v:cnt(s=>s.sex==='남'&&s.care>=2),sens:1},
     ...orgs.map(c=>({l:'현재 '+c+'반 출신',v:cnt(s=>s.cls===c)}))
   ].filter(r=>!r.skip);
   rows.forEach(r=>{const d=Math.max(...r.v)-Math.min(...r.v);r.d=d;r.j=r.ref?'ref':r.avg?(d<=.15?'ok':d<=.3?'mid':'bad'):r.wide?(d<=2?'ok':d<=3?'mid':'bad'):(d<=1?'ok':d<=2?'mid':'bad')});
@@ -781,6 +817,14 @@ function stats(){
 }
 const JL={ok:'균형',mid:'양호',bad:'점검',ref:'참고'};
 function sameNames(){const m=new Map(),out=[];S.students.forEach(s=>{const n=(s.real||'').replace(/\s/g,'');if(n){if(!m.has(n))m.set(n,[]);m.get(n).push(s)}});m.forEach(a=>{for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)out.push([a[i],a[j]])});return out}
+/* 설문에 친구를 적은 학생 가운데, 적은 친구와 한 명도 같은 반이 못 된 학생 */
+function friendState(){
+  if(!(S.useSurvey&&S.survey))return null;
+  const has=S.students.filter(s=>(s.pk||[]).some(id=>byId(id)&&id!==s.id));if(!has.length)return null;
+  const lone=has.filter(s=>!s.pk.some(id=>{const y=byId(id);return y&&y!==s&&y.to===s.to}));
+  return {n:has.length,lone};
+}
+function costNow(){const M=buildModel(S);return fullCost(M,S.students.map(x=>x.to))}
 function relState(){const a=S.rels.map(r=>{const x=byId(r.a),y=byId(r.b);if(!x||!y)return null;const same=x.to===y.to;return {r,x,y,ok:r.t==='tog'?same:!same}}).filter(Boolean);S.students.forEach(s=>{if(s.soc===1&&s.buddy){const y=byId(s.buddy);if(y)a.push({r:{t:'bud',why:'교우 관계 지원'},x:s,y,ok:s.to===y.to})}});sameNames().forEach(([x,y])=>a.push({r:{t:'nm',why:'이름이 같음'},x,y,ok:x.to!==y.to}));const ex=S.students.filter(s=>s.exec);for(let i=0;i<ex.length;i++)for(let j=i+1;j<ex.length;j++)a.push({r:{t:'ex',why:EX[ex[i].exec]+'·'+EX[ex[j].exec]},x:ex[i],y:ex[j],ok:ex[i].to!==ex[j].to});return a}
 const RT={sv:'학교폭력 분리',sep:'분리',tog:'함께',bud:'짝 친구',ex:'전교임원 분리',nm:'동명이인 분리'},EX=['','전교부회장','전교회장'];const isSep=t=>t==='sep'||t==='sv'||t==='ex'||t==='nm';
 
@@ -802,6 +846,7 @@ function explain(s){
   if(s.soc===1){const d=dist(x=>x.soc===1);out.push(`교우 관계가 어려운 ${d.t}명을 나눔 (${d.txt})`+(s.buddy?'':' · 짝 친구는 정하지 않음')+(s.sq?` · 설문: 친구 문항 평균 ${s.sq.fr}/4, ${s.sq.got}명에게 적힘`:''))}
   if(s.sup){const d=s.supWhy?dist(x=>x.sup&&x.supWhy===s.supWhy):dist(x=>x.sup);out.push(`배려${s.supWhy?'('+s.supWhy+')':''} 학생 ${d.t}명을 나눔 (${d.txt})`)}
   if(s.lead){const d=dist(x=>x.lead);out.push(`리더·임원 ${d.t}명을 나눔 (${d.txt})`)}
+  if(S.useSurvey&&S.survey&&(s.pk||[]).length){const fr=s.pk.map(byId).filter(y=>y&&y!==s),tog=fr.filter(y=>y.to===s.to);if(fr.length)out.push(tog.length?`설문에 적은 친구 ${tog.map(nm).join(', ')}와(과) 같은 반`:`⚠ 설문에 적은 친구(${fr.map(nm).join(', ')})와 같은 반이 되지 못함 — 분리·균형 조건과 부딪힘`)}
   const al=['','하','중','상'][s.acad],da=dist(x=>x.acad===s.acad);out.push(`학습 ‘${al}’ ${da.t}명을 나눔 (${da.txt})`);
   const dg=dist(x=>x.sex===s.sex);out.push(`${s.sex}학생 ${dg.t}명을 나눔 (${dg.txt})`);
   const dc=dist(x=>x.cls===s.cls);out.push(`현재 ${s.cls}반 ${dc.t}명을 섞음 (${dc.txt})`);
@@ -816,7 +861,8 @@ function renderResult(){
   rows.forEach(r=>{if(c[r.j]!=null)c[r.j]++});
   $('#resInfo').textContent=`${S.students.length}명 · ${K}학급 · 편성 번호 ${S.seed}`;
   $('#stale').hidden=!S.stale;
-  $('#kpis').innerHTML=`<span class="kpi ok">균형 ${c.ok}개 지표</span>${c.mid?`<span class="kpi mid">양호 ${c.mid}개</span>`:''}${c.bad?`<span class="kpi bad">점검 ${c.bad}개</span>`:''}<span class="kpi ${bad?'bad':'ok'}">분리 ${rs.filter(q=>isSep(q.r.t)).length-bad}/${rs.filter(q=>isSep(q.r.t)).length} 지킴</span>${tog.length?`<span class="kpi">함께 ${tog.filter(q=>q.ok).length}/${tog.length} 반영</span>`:''}${bud.length?`<span class="kpi ${bud.every(q=>q.ok)?'ok':'mid'}">짝 친구 ${bud.filter(q=>q.ok).length}/${bud.length} 반영</span>`:''}${Object.keys(S.manual).length?`<span class="kpi">손 조정 ${Object.keys(S.manual).length}명</span>`:''}`;
+  const fs=friendState(),cost=costNow();$('#bRefit').hidden=!Object.keys(S.manual).length;
+  $('#kpis').innerHTML=`<span class="kpi" title="모든 기준에서 벗어난 정도를 합친 값. 낮을수록 고르게 나뉜 안">벌점 ${cost>=1e4?'분리 위반':Math.round(cost)}</span>${fs?`<span class="kpi ${fs.lone.length?'mid':'ok'}">친구와 같은 반 ${fs.n-fs.lone.length}/${fs.n}</span>`:''}<span class="kpi ok">균형 ${c.ok}개 지표</span>${c.mid?`<span class="kpi mid">양호 ${c.mid}개</span>`:''}${c.bad?`<span class="kpi bad">점검 ${c.bad}개</span>`:''}<span class="kpi ${bad?'bad':'ok'}">분리 ${rs.filter(q=>isSep(q.r.t)).length-bad}/${rs.filter(q=>isSep(q.r.t)).length} 지킴</span>${tog.length?`<span class="kpi">함께 ${tog.filter(q=>q.ok).length}/${tog.length} 반영</span>`:''}${bud.length?`<span class="kpi ${bud.every(q=>q.ok)?'ok':'mid'}">짝 친구 ${bud.filter(q=>q.ok).length}/${bud.length} 반영</span>`:''}${Object.keys(S.manual).length?`<span class="kpi">손 조정 ${Object.keys(S.manual).length}명</span>`:''}`;
   const g=l=>rows.find(r=>r.l===l).v;
   const card=S.view==='card',AL=['','하','중','상'],SL=['','어려움','보통','좋음'];
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
@@ -911,26 +957,27 @@ const fmtV=(r,x)=>r.avg?x.toFixed(2):x;
 function renderReport(){
   $('#repMode').innerHTML=S.showReal?'<b style="color:var(--bad)">실명 모드 보고서야.</b> 인쇄·공유하려면 실명 모드를 꺼.':'가명 모드 보고서야. 대조표는 따로 보관해.';
   if(!S.done){$('#report').innerHTML='<div class="empty">편성하면 여기에 근거가 정리돼.</div>';return}
-  const K=S.K,rows=stats(),rs=relState(),cls=CN.slice(0,K);
+  const K=S.K,rows=stats(),rs=relState(),cls=CN.slice(0,K),fs=friendState(),cost=costNow();
   const wtxt=WL.map(([k,l])=>l+' '+S.w[k]).join(' · ');
   const sum=cls.map((c,k)=>{const g=l=>{const r=rows.find(r=>r.l===l);return r?r.v[k]:0};return `<li><b>${c}반</b> ${g('인원')}명(남 ${g('남학생')}·여 ${g('여학생')}) · 학습 상 ${g('학습 상')}·중 ${g('학습 중')}·하 ${g('학습 하')} · 학습 지원(하) ${g('학습 하')}명 · 생활지도 2단계 이상 ${g('생활지도 2단계 이상')}명 · 교우 관계 어려움 ${g('교우 관계 어려움')}명 · 특수교육대상 ${g('특수교육대상')}명 · 배려 ${g('배려')}명 · 리더·임원 ${g('리더·임원')}명 · 지도 부담 지수 ${g('지도 부담 지수')}</li>`}).join('');
   const order=S.students.slice().sort((a,b)=>a.to-b.to||a.nick.localeCompare(b.nick,'ko'));
   $('#report').innerHTML=`
 <h3>1. 편성 개요</h3>
-<ul><li>편성 일시: ${esc(S.when)}${S.stale?' (이후 명단·설정이 바뀜 — 다시 편성 필요)':''}</li><li>대상: ${S.grade?'현재 '+S.grade+'학년 ':''}${S.students.length}명 → ${K}학급 (반 이름은 담임 배정 전 임시 이름)</li><li>편성 번호: ${S.seed} (같은 명단·설정·번호면 같은 결과가 나옴)</li><li>고려 강도(0~5): ${wtxt}</li><li>자료: 교사 관찰(명단)${S.svInfo?` + 학생 자기 설문(응답 ${S.svInfo.n}명, ${esc(S.svInfo.when)} 반영). 설문은 참고 자료이고 최종 값은 교사가 견줘 보고 정함.`:'.'}</li><li>${S.showReal?'실명 모드로 만든 보고서임. 실명과 민감한 정보가 함께 있으니 편성 담당자만 봄.':'학생 이름은 모두 가명임. 실명 대조표는 편성 담당자만 따로 보관함.'}</li></ul>
+<ul><li>편성 일시: ${esc(S.when)}${S.stale?' (이후 명단·설정이 바뀜 — 다시 편성 필요)':''}</li><li>대상: ${S.grade?'현재 '+S.grade+'학년 ':''}${S.students.length}명 → ${K}학급 (반 이름은 담임 배정 전 임시 이름)</li><li>편성 번호: ${S.seed} (같은 명단·설정·번호면 명단을 올린 순서와 상관없이 같은 결과가 나옴) · 벌점 합 ${cost>=1e4?'분리 위반 있음':Math.round(cost)} (낮을수록 고름)</li><li>고려 강도(0~5): ${wtxt}</li><li>자료: 교사 관찰(명단)${S.svInfo?` + 학생 자기 설문(응답 ${S.svInfo.n}명, ${esc(S.svInfo.when)} 반영). 설문은 참고 자료이고 최종 값은 교사가 견줘 보고 정함.`:'.'}</li><li>${S.showReal?'실명 모드로 만든 보고서임. 실명과 민감한 정보가 함께 있으니 편성 담당자만 봄.':'학생 이름은 모두 가명임. 실명 대조표는 편성 담당자만 따로 보관함.'}</li></ul>
 <h3>2. 적용한 원칙</h3>
-<ul><li><b>특이사항</b> 학교폭력 관련으로 등록한 학생끼리는 어떤 경우에도 같은 반에 두지 않음(모든 기준보다 앞서며 손 조정으로도 바꿀 수 없음).</li><li><b>특이사항</b> 전교임원(전교회장·전교부회장)은 서로 다른 반에 둠.</li><li>‘분리’로 등록한 학생은 반드시 다른 반에 둠 (균형 기준보다 앞섬).</li><li>협의로 미리 정한 반(고정)은 그대로 둠.</li><li><b>기본 원칙 ①</b> 성비: 학년 전체 남녀 수를 기준으로 반마다 남녀 수가 같아지게 나눔.</li><li><b>기본 원칙 ②</b> 생활지도가 필요한 학생은 한 반에 몰리지 않게 흩음(3단계 학생을 가장 먼저 떼어 놓음).</li><li><b>기본 원칙 ③</b> 교우 관계가 어려운 학생은 정해 둔 짝 친구와 같은 반에 둠.</li><li><b>기본 원칙 ④</b> 학습 지원이 필요한 학생(학습 ‘하’)을 반마다 고르게 둠.</li><li><b>기본 원칙 ⑤</b> 특수교육대상 학생을 반마다 최대한 고르게 둠(명단의 ‘특수’ 칸에 표시한 학생).</li><li>그 밖에 인원, 학습 상·중, 배려(사유별로도), 리더·임원, 출신 반도 반마다 비슷하게 맞춤.</li><li>생활지도 3단계 학생과 특수교육대상 학생이 한 반에 겹쳐 몰리지 않도록 ‘지도 부담 지수’(생활지도 단계 + 특수 2 + 배려 1)도 함께 맞춤.</li>${S.spedReduce?`<li>특수교육대상 학생이 있는 반은 1명당 ${S.spedReduce}명씩 인원을 적게 잡음(환산 인원으로 균형을 봄).</li>`:''}<li><b>특이사항</b> 이름이 같은 학생(동명이인)은 서로 다른 반에 둠. 명단을 넣을 때 자동으로 찾음.</li><li>‘함께’로 등록한 학생은 전체 균형을 해치지 않는 범위에서 반영함.</li><li>방법: 지표별로 반 사이 차이를 벌점으로 매기고, 학생을 맞바꿔 가며 벌점 합이 가장 작은 배치를 찾음(수만 번 시도, 4회 반복 중 최선).</li></ul>
+<ul><li><b>특이사항</b> 학교폭력 관련으로 등록한 학생끼리는 어떤 경우에도 같은 반에 두지 않음(모든 기준보다 앞서며 손 조정으로도 바꿀 수 없음).</li><li><b>특이사항</b> 전교임원(전교회장·전교부회장)은 서로 다른 반에 둠.</li><li>‘분리’로 등록한 학생은 반드시 다른 반에 둠 (균형 기준보다 앞섬).</li><li>협의로 미리 정한 반(고정)은 그대로 둠.</li><li><b>기본 원칙 ①</b> 성비: 학년 전체 남녀 수를 기준으로 반마다 남녀 수가 같아지게 나눔.</li><li><b>기본 원칙 ②</b> 생활지도가 필요한 학생은 한 반에 몰리지 않게 흩음(3단계 학생을 가장 먼저 떼어 놓음).</li><li><b>기본 원칙 ③</b> 교우 관계가 어려운 학생은 정해 둔 짝 친구와 같은 반에 둠.</li><li><b>기본 원칙 ④</b> 학습 지원이 필요한 학생(학습 ‘하’)을 반마다 고르게 둠.</li><li><b>기본 원칙 ⑤</b> 특수교육대상 학생을 반마다 최대한 고르게 둠(명단의 ‘특수’ 칸에 표시한 학생).</li><li>그 밖에 인원, 학습 상·중, 배려(사유별로도), 리더·임원, 출신 반도 반마다 비슷하게 맞춤.</li><li>손이 많이 가는 학생이 한 반에 겹쳐 쌓이지 않도록 ‘지도 부담 지수’(생활지도 단계 + 특수 2 + 배려 1 + 학습 하 1 + 교우 어려움 1)도 함께 맞춤.</li><li>남학생·여학생 각각 안에서도 생활지도 2단계 이상과 학습 ‘하’가 한 반에 몰리지 않게 함.</li>${fs?'<li>학생 설문에 적은 친구 가운데 한 명 이상과 같은 반이 되도록 함(분리·균형 조건이 앞섬).</li>':''}${S.spedReduce?`<li>특수교육대상 학생이 있는 반은 1명당 ${S.spedReduce}명씩 인원을 적게 잡음(환산 인원으로 균형을 봄).</li>`:''}<li><b>특이사항</b> 이름이 같은 학생(동명이인)은 서로 다른 반에 둠. 명단을 넣을 때 자동으로 찾음.</li><li>‘함께’로 등록한 학생은 전체 균형을 해치지 않는 범위에서 반영함.</li><li>방법: 지표별로 반 사이 차이를 벌점으로 매기고, 학생을 맞바꿔 가며 벌점 합이 가장 작은 배치를 찾음(수만 번 시도를 12번 되풀이해 가장 고른 것을 고름).</li></ul>
 <h3>3. 균형 점검표</h3>
 <div class="scroll"><table><tr><th>지표</th>${cls.map(c=>`<th>${c}반</th>`).join('')}<th>최대–최소</th><th>판정</th></tr>
 ${rows.map(r=>`<tr><td class="l">${r.l}${r.tip?`<div class="sub">${r.tip}</div>`:''}</td>${r.v.map(x=>`<td>${fmtV(r,x)}</td>`).join('')}<td>${fmtV(r,r.d)}</td><td class="j ${r.j}">${JL[r.j]}</td></tr>`).join('')}</table></div>
 <div class="sub" style="margin-top:6px">판정 기준: 인원수 지표는 차이 1 이하 균형 · 2 양호 · 3 이상 점검 / 단계 합·부담 지수는 2 이하 균형 · 3 양호 / 평균은 0.15 이하 균형 · 0.30 이하 양호. ‘점검’은 잘못이 아니라 협의에서 한 번 더 볼 곳이라는 뜻.</div>
 <h3>4. 교우 관계 반영</h3>
 ${rs.length?`<div class="scroll"><table><tr><th>구분</th><th>학생</th><th>사유</th><th>결과</th></tr>${rs.map(q=>`<tr><td>${RT[q.r.t]}</td><td>${esc(nm(q.x))}(${CN[q.x.to]}반) ↔ ${esc(nm(q.y))}(${CN[q.y.to]}반)</td><td class="l">${esc(q.r.why||'-')}</td><td class="j ${q.ok?'ok':isSep(q.r.t)?'bad':'mid'}">${q.ok?'반영':isSep(q.r.t)?'미충족':'미반영'}</td></tr>`).join('')}</table></div>`:'<div class="sub">등록한 관계 없음.</div>'}
+${fs?`<div style="margin-top:10px"><b>설문에 적은 친구</b> — 친구를 적은 ${fs.n}명 중 ${fs.n-fs.lone.length}명이 적은 친구 한 명 이상과 같은 반.${fs.lone.length?` 같은 반이 되지 못한 학생: ${fs.lone.map(x=>esc(nm(x))+'('+CN[x.to]+'반)').join(', ')}`:''}</div>`:''}
 <h3>5. 반별 요약</h3><ul>${sum}</ul>
 <h3>6. 학생별 배정 근거</h3>
 <div class="scroll"><table><tr><th>반</th><th>${S.showReal?'이름':'가명'}</th><th>성별</th><th>근거</th></tr>${order.map(s=>`<tr><td>${CN[s.to]}</td><td style="white-space:nowrap">${esc(nm(s))}</td><td>${s.sex}</td><td class="l">${explain(s).map(esc).join('<br>')}</td></tr>`).join('')}</table></div>
 <h3>7. 손으로 조정한 기록</h3>
-${S.log.length?`<ul>${S.log.map(l=>{const x=byId(l.a),y=byId(l.b);return `<li>${esc(l.t)} — ${x?esc(nm(x)):'(삭제된 학생)'}: ${CN[l.from]}반 → ${CN[l.to]}반${y?`, ${esc(nm(y))}: ${CN[l.to]}반 → ${CN[l.from]}반`:''}${l.why?' · 사유: '+esc(l.why):' · 사유 미기재'}</li>`}).join('')}</ul>`:'<div class="sub">없음.</div>'}
+${S.log.length?`<ul>${S.log.map(l=>{if(l.note)return `<li>${esc(l.t)} — ${esc(l.note)}</li>`;const x=byId(l.a),y=byId(l.b);return `<li>${esc(l.t)} — ${x?esc(nm(x)):'(삭제된 학생)'}: ${CN[l.from]}반 → ${CN[l.to]}반${y?`, ${esc(nm(y))}: ${CN[l.to]}반 → ${CN[l.from]}반`:''}${l.why?' · 사유: '+esc(l.why):' · 사유 미기재'}</li>`}).join('')}</ul>`:'<div class="sub">없음.</div>'}
 <h3>8. 유의</h3>
 <ul><li>이 결과는 입력한 자료만으로 계산한 초안임. 수치로 드러나지 않는 사정은 학년 협의에서 살펴 조정함.</li><li>이 보고서와 작업 파일은 편성 업무에만 쓰고, 업무가 끝나면 파기함.</li></ul>`;
 }
