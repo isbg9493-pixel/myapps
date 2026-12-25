@@ -50,6 +50,11 @@ function makeSurvey() {
 
   form.addTextItem().setTitle('내 이름').setRequired(true);
 
+  form.addMultipleChoiceItem()
+    .setTitle('나는 학교 오케스트라부원인가요?')
+    .setChoiceValues(['예', '아니요'])
+    .setRequired(true);
+
   // ───── 1. 친구 관계 ─────
   form.addPageBreakItem()
     .setTitle('1. 친구')
