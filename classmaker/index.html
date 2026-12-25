@@ -44,7 +44,7 @@ section.step{display:none}section.step.on{display:block}
 </style>
 <header class="top">
   <div><h1><span class="logo" aria-hidden="true"><i style="background:#0a84ff"></i><i style="background:#34c759;height:20px;margin-top:6px"></i><i style="background:#ff9f0a"></i><i style="background:#bf5af2;height:20px;margin-top:6px"></i></span>고루고루 반 편성</h1><div class="sub">한쪽에 치우치지 않게 나누고, 왜 그렇게 나눴는지까지</div></div>
-  <span class="lockpill">🔒 이 기기 안에서만 처리 · 외부 전송 차단</span>
+  <span class="row"><span class="lockpill" id="asPill" hidden>💾 임시 저장 켜짐</span><span class="lockpill">🔒 이 기기 안에서만 처리 · 외부 전송 차단</span></span>
 </header>
 <nav class="steps" id="nav">
   <button data-s="0" class="on"><b>1</b>준비</button>
@@ -71,7 +71,7 @@ section.step{display:none}section.step.on{display:block}
     <h2>개인정보, 이렇게 지켜</h2>
     <ul>
       <li><b>밖으로 안 나가.</b> 이 페이지는 서버·DB·AI 호출이 없고, 브라우저 정책으로 전송 자체를 막아 뒀어.</li>
-      <li><b>저장도 안 해.</b> 새로 고치거나 닫으면 모두 사라져. 이어서 하려면 ‘작업 파일’로 직접 보관해.</li>
+      <li><b>기본은 저장 안 해.</b> 새로 고치거나 닫으면 모두 사라져. 실수로 날리는 게 걱정되면 아래 ‘임시 저장’을 켜(암호로 잠가 이 기기에만 둬). 다른 기기로 옮기려면 ‘작업 파일’로 보관해.</li>
       <li><b>가명 모드와 실명 모드.</b> 기본은 가명 모드야. 혼자 작업할 땐 ‘실명 모드’를 켜고, 협의회·화면 공유·인쇄 때는 꺼.</li>
       <li><b>실명과 민감 정보는 따로.</b> 실명이 든 최종 명단에는 학습·생활지도·특수 정보를 싣지 않아.</li>
       <li><b>화면 공유할 땐</b> 결과 화면의 ‘속성 가리기’를 켜.</li>
@@ -84,6 +84,7 @@ section.step{display:none}section.step.on{display:block}
       <div class="field"><label for="grade">지금 학년</label><select id="grade"><option value="0">고르기</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option></select></div>
       <div class="field"><label for="useSurvey">학생 설문 쓰기<div class="sub">끄면 ‘학생 설문’과 ‘합쳐 보기’ 단계를 건너뛰어. 1·2학년은 기본으로 꺼 둬.</div></label><input type="checkbox" id="useSurvey" style="width:22px;height:22px;accent-color:var(--ac)"></div>
       <div class="field"><label for="K">새 학년 학급 수</label><select id="K"></select></div>
+      <div class="field"><label>임시 저장<div class="sub" id="asState">꺼짐 — 새로 고치면 사라져</div></label><span class="row"><button class="btn sm" id="asOn">암호 걸고 켜기</button><button class="btn sm" id="asOff" hidden>끄고 지우기</button></span></div>
       <div class="field"><label for="seed">편성 번호<div class="sub">같은 번호면 언제나 같은 결과</div></label><input id="seed" type="number" min="1" max="99999" style="width:110px"></div>
     </div>
     <div class="card">
@@ -181,11 +182,13 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
     <div class="row" style="margin-top:10px">
       <label class="row sub" style="cursor:pointer"><input type="checkbox" id="showReal" style="width:18px;height:18px"> <b>실명 모드</b> <span id="modeHint"></span></label>
     </div>
+    <div class="sub" style="margin-top:8px"><b>여기서 할 일</b> ① 선생님들 엑셀을 올려(여러 개를 한꺼번에 골라도 돼) → ② ‘명단 점검’과 ‘눈높이 점검표’ 확인 → ③ ‘분리·함께’ 칸 확인 → ④ 아래 ‘다음’.</div>
     <div class="banner" id="svBanner" hidden style="background:var(--acbg);color:var(--ac)"></div>
     <div class="banner" id="sampleBanner" hidden>지금 보이는 건 가상의 예시 학생이야. 실제 편성 전에 ‘모두 지우기’를 눌러.</div>
     <div class="tblwrap"><table class="in mask" id="tbl"><thead><tr>
       <th>가명</th><th style="min-width:90px">실명(선택)</th><th style="width:62px">현재 반</th><th style="width:60px">번호</th><th style="width:66px">성별</th><th style="width:70px">학습</th><th style="width:110px">생활지도</th><th style="width:84px">교우</th><th style="min-width:130px">짝 친구</th><th style="min-width:190px">분리·함께</th><th>특수</th><th>배려</th><th style="min-width:130px">배려 사유</th><th style="width:124px">리더·임원</th><th>오케</th><th style="width:84px">반 고정</th><th style="min-width:120px">비고</th><th></th>
     </tr></thead><tbody></tbody></table></div>
+    <div id="chk"></div>
     <div id="calib"></div>
     <div class="sub" style="margin-top:10px">학습: 상·중·하(하 = 학습 지원이 필요한 학생) / 생활지도: 0 해당 없음 · 1 관심 · 2 집중 · 3 최우선 / 교우: ‘어려움’으로 두면 같은 반에 붙여 줄 짝 친구를 고를 수 있어 / 특수: 특수교육대상 / 분리·함께: 칸을 누르면 학교폭력 분리·분리·함께를 넣거나 지울 수 있어(엑셀에 적은 것도 여기 보여) / 배려: 따로 살필 사정이 있으면 체크하고 사유를 적어(건강·다문화·가정 사정 등 갈래만, 병명 같은 자세한 내용은 적지 마). 같은 사유끼리도 고르게 나눠 / 리더·임원: 전교회장·전교부회장은 서로 다른 반이 돼 / 오케: 학교 오케스트라부원. 반마다 고르게 나눠</div>
   </div>
@@ -280,6 +283,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="hideAttr" style="width:18px;height:18px"> 속성 가리기</label>
           <label class="row sub" style="cursor:pointer"><input type="checkbox" id="showReal2" style="width:18px;height:18px"> <b>실명 모드</b></label>
           <button class="btn sm" id="bRefit" hidden>손댄 학생은 두고 나머지 다시 맞추기</button>
+          <button class="btn sm" id="bBest">가장 고른 안 찾기</button>
           <button class="btn sm" id="bAlt">다른 안 보기</button>
           <button class="btn sm pri" data-go="5">보고서</button>
         </div>
@@ -559,7 +563,7 @@ function renderCalib(){
     return `<tr><td class="l">${l}</td>${v.map((x,i)=>{const o=v.filter((_,j)=>j!==i),m=o.reduce((a,b)=>a+b,0)/o.length,odd=(x-m>=3&&x>=2*m)||(m-x>=3&&m>=2*x);if(odd)flags++;return `<td${odd?' class="j bad" style="background:var(--badbg)"':''}>${x}</td>`}).join('')}</tr>`}).join('');
   box.innerHTML=`<details style="margin-top:12px"${(wasOpen===null?flags:wasOpen)?' open':''}><summary style="cursor:pointer;font-weight:700">눈높이 점검표 ${flags?`<span class="tag sep">살펴볼 칸 ${flags}개</span>`:'<span class="sub">반마다 기준이 비슷해 보여</span>'}</summary><div class="rep scroll"><table><tr><th>현재 반</th>${cs.map((c,i)=>`<th>${c}반 <span class="sub">${n[i]}명</span></th>`).join('')}</tr>${body}</table></div><div class="sub" style="margin-top:6px">선생님마다 기준이 다르면 고르게 나눠도 실제로는 치우쳐. 빨간 칸은 한 반만 유독 많거나 적은 곳이야. 정말 그런 반인지, 기준이 달랐던 건지 편성 전에 서로 맞춰 봐.</div></details>`;
 }
-function renderReady(){renderCalib();
+function renderReady(){renderCalib();renderCheck();
   const n=S.students.length;$('#cnt').textContent=n?n+'명':'';
   $('#readyMsg').textContent=n<S.K*2?`학생이 ${S.K*2}명 이상이어야 ${S.K}학급으로 나눌 수 있어.`:`${n}명을 ${S.K}학급으로 나눠. 한 반에 약 ${Math.round(n/S.K)}명.`;
   $('#bRun').disabled=$('#bRun2').disabled=n<S.K*2;$('#readyMsg2').textContent=$('#readyMsg').textContent;
@@ -590,12 +594,22 @@ function parsePaste(txt){
   if(!rows.length)return [];
   let map=null;const h=rows[0].map(c=>c.replace(/\s/g,''));
   const hit=h.map(c=>Object.keys(HEAD).find(k=>HEAD[k].some(w=>c===w.replace(/\s/g,'')))||Object.keys(HEAD).find(k=>HEAD[k].some(w=>w.length>1&&c.length<=8&&c.includes(w))));
-  if(hit.filter(Boolean).length>=2){map=hit;rows.shift()}else map=ORDER;
+  parsePaste.warn=[];
+  if(hit.filter(Boolean).length>=2){map=hit;rows.shift()}else{map=ORDER;parsePaste.warn.push('제목 줄을 찾지 못해서 정해진 칸 순서(이름·반·번호·성별·학습·생활지도·교우·특수·배려·리더·비고)대로 읽었어. 양식의 첫 줄을 지우지 않았는지 확인해.')}
   const recs=rows.map(r=>{const o={};map.forEach((k,i)=>{if(k&&o[k]===undefined)o[k]=r[i]??''});return o});
   const nums=recs.map(o=>parseFloat(o.acad)).filter(x=>!isNaN(x));
   const score=nums.length>=recs.length*.8&&Math.max(...nums)>3;let hi,lo;
   if(score){const s=[...nums].sort((a,b)=>b-a);hi=s[Math.floor(s.length*.3)];lo=s[Math.floor(s.length*.7)]}
-  return recs.map(o=>{
+  return recs.map((o,ri)=>{
+    const tag=`${(o.real||'').trim()||'(이름 없음)'} · ${ri+2}번째 줄`,W=m=>parsePaste.warn.push(tag+': '+m),raw=k=>String(o[k]??'').trim();
+    if(o.real!==undefined&&!raw('real'))W('이름이 비어 있어');
+    if(o.cls!==undefined&&!(parseInt(o.cls)>0))W(`현재반 ‘${raw('cls')}’을(를) 읽지 못해 1반으로 넣었어`);
+    if(o.num!==undefined&&!(parseInt(o.num)>0))W('번호가 비어 있어 — 같은 학생인지 알 수 없어서 다시 올리면 또 추가돼');
+    if(o.sex!==undefined&&!/^(남|여|남자|여자|남학생|여학생|m|f|male|female)$/i.test(raw('sex')))W(raw('sex')?`성별 ‘${raw('sex')}’을(를) 읽지 못해 ‘남’으로 넣었어`:'성별이 비어 있어 ‘남’으로 넣었어');
+    if(o.acad!==undefined&&raw('acad')&&!score&&!/^(상|중|하|[123abc]|우수|보통|부진|기초)/i.test(raw('acad')))W(`학습 ‘${raw('acad')}’을(를) 읽지 못해 ‘중’으로 넣었어`);
+    if(o.care!==undefined&&raw('care')&&!/^[0-3]/.test(raw('care')))W(`생활지도 ‘${raw('care')}’을(를) 읽지 못해 0으로 넣었어 (0~3 숫자)`);
+    if(o.soc!==undefined&&raw('soc')&&!/^(상|중|하|[123]|좋|보통|어려|원만|낮)/.test(raw('soc')))W(`교우 ‘${raw('soc')}’을(를) 읽지 못해 ‘보통’으로 넣었어`);
+    if(raw('buddy')&&!/^(하|1|어려|낮)/.test(raw('soc')))W('짝친구가 적혀 있는데 교우가 ‘어려움’이 아니라서 ‘함께’ 관계로 넣었어');
     let acad=2;const a=String(o.acad||'').trim();
     if(score){const x=parseFloat(a);if(!isNaN(x))acad=x>hi?3:x<lo?1:2}
     else if(/^(상|3|a|우수)/i.test(a))acad=3;else if(/^(하|1|c|부진|기초)/i.test(a))acad=1;
@@ -604,7 +618,7 @@ function parsePaste(txt){
 }
 $('#bPaste').onclick=()=>{
   openDlg(`<h3>엑셀에서 붙여넣기</h3><div class="sub">엑셀에서 범위를 복사해 아래에 붙여 넣어. 첫 줄에 제목(이름·반·번호·성별·학습·생활지도·교우·짝친구·특수·배려·리더·오케스트라·학교폭력분리·분리·함께·비고)이 있으면 제목대로 읽고, 없으면 이 순서대로 읽어. 교우 칸은 좋음·보통·어려움(상·중·하), 배려 칸에는 O나 사유(건강·다문화 등), 리더 칸에는 O·전교회장·전교부회장, 짝친구·학교폭력분리·분리·함께 칸에는 상대 이름이나 반-번호(2-7)를 적어. 학습 칸에 점수를 넣으면 위 30%는 상, 아래 30%는 하로 바꿔. 붙여 넣은 내용은 이 창 안에서만 쓰여.</div><textarea id="pT" placeholder="이름	반	번호	성별	학습	생활지도	교우	특수	배려	리더	비고" autofocus></textarea><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="pOk">명단에 더하기</button></div>`);
-  $('#pOk').onclick=()=>{if(!importText($('#pT').value))return;closeDlg();renderTable();const k=sameNames().length;if(S.survey)afterImport('명단을 읽었어.'+(k?` 이름이 같은 학생 ${k}쌍은 서로 다른 반이 되게 걸어 뒀어.`:''));else if(k)tell(`이름이 같은 학생 ${k}쌍을 찾아 서로 다른 반이 되게 걸어 뒀어.`)};
+  $('#pOk').onclick=()=>{importText.merged=0;importText.warn=[];if(!importText($('#pT').value))return;closeDlg();renderTable();const k=sameNames().length;if(S.survey)afterImport('명단을 읽었어.'+(k?` 이름이 같은 학생 ${k}쌍은 서로 다른 반이 되게 걸어 뒀어.`:''));else if(k)tell(`이름이 같은 학생 ${k}쌍을 찾아 서로 다른 반이 되게 걸어 뒀어.`)};
 };
 /* 가져오기: 학생을 더하고, 이름·반-번호로 적은 상대를 찾아 관계로 잇는다(못 찾은 건 남겨 뒀다가 다음에 다시 찾음) */
 function findRef(tok,self){
@@ -627,7 +641,7 @@ function importText(txt){
     let s=o.num!==''?S.students.find(x=>+x.cls===+o.cls&&+x.num===+o.num):null;
     if(s){m++;has.forEach(k=>(F[k]||[]).forEach(f=>s[f]=o[f]));if(s.soc!==1)s.buddy=0}else{s=newStudent(o);S.students.push(s)}
     refs.forEach(([t,str])=>String(str||'').split(/[,，、/]/).map(x=>x.trim()).filter(Boolean).forEach(tok=>S.pend.push({id:s.id,t,tok})))});
-  importText.merged=(importText.merged||0)+m;
+  importText.merged=(importText.merged||0)+m;importText.warn=(importText.warn||[]).concat(parsePaste.warn||[]);
   if(r.length){resolveAll();S.sample=false;touch()}
   return r.length;
 }
@@ -652,7 +666,7 @@ async function readXlsx(buf){
 }
 $('#bXls').onclick=()=>$('#xfile').click();
 $('#xfile').onchange=async e=>{
-  const fs=[...e.target.files];e.target.value='';let n=0;const bad=[];importText.merged=0;
+  const fs=[...e.target.files];e.target.value='';let n=0;const bad=[];importText.merged=0;importText.warn=[];
   for(const f of fs){try{const buf=await f.arrayBuffer();n+=importText(/\.xlsx$/i.test(f.name)?await readXlsx(buf):new TextDecoder().decode(buf).replace(/^\ufeff/,''))}catch(err){bad.push(f.name)}}
   renderTable();
   afterImport(bad.length?`읽지 못한 파일이 있어: ${bad.join(', ')}. 양식(.xlsx)이 맞는지 확인하고, 안 되면 ‘엑셀에서 붙여넣기’를 써.`:n?`${n}명을 읽었어${importText.merged?` (이미 있던 ${importText.merged}명은 반·번호가 같아 값을 덮어씀)`:''}.${sameNames().length?` 이름이 같은 학생 ${sameNames().length}쌍을 찾아 서로 다른 반이 되게 걸어 뒀어.`:''}${S.pend.length?` 아직 상대를 찾지 못한 관계가 ${S.pend.length}건 있어. 다른 반 파일을 마저 올리면 이어져.`:''}`:'읽을 학생이 없었어. ‘명단’ 시트에 적었는지 확인해.');
@@ -697,7 +711,7 @@ function analyzeSurvey(rows){
       notes.push({s,t:lab+': '+h+(wy?' — 까닭: '+wy:' — 까닭을 적지 않음'),ys:ys.filter(y=>y!==s)})});
   });
   res.sort((a,b)=>(b.h.length>0)-(a.h.length>0)||a.s.cls-b.s.cls||(+a.s.num||0)-(+b.s.num||0));
-  return {res,notes,n:res.length,unk,miss,none:S.students.length-res.length};
+  return {res,notes,n:res.length,unk,miss,none:S.students.length-res.length,noResp:S.students.filter(x=>!latest.has(x.id)).sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0))};
 }
 let svNote='';
 /* 설문을 받아 둔다. 명단(관찰 엑셀)이 아직 없으면 보관만 하고, 있으면 바로 합쳐 보여 준다. */
@@ -709,7 +723,21 @@ function takeSurvey(rows){
   if(!S.students.length)return tell(`설문 응답 ${rows.length-1}건을 받아 뒀어. ‘관찰 명단’ 탭에서 선생님들 엑셀을 올리면 바로 합쳐서 보여 줄게.`);
   go(3);
 }
-function afterImport(msg){if(S.useSurvey&&S.survey&&S.students.length){svNote=msg;go(3)}else tell(msg)}
+function afterImport(msg){
+  const w=importText.warn||[];importText.warn=[];
+  if(w.length){svNote='';return openDlg(`<h3>올린 내용 점검</h3><div class="sub">${esc(msg)}</div><div class="note">읽다가 걸린 곳이 ${w.length}군데 있어. 명단 표에서 바로 고치거나, 엑셀을 고쳐 다시 올려(같은 반·번호는 덮어써).</div><ul class="why" style="max-height:44vh;overflow:auto">${w.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${w.length>60?`<li>… 그 밖에 ${w.length-60}건</li>`:''}</ul><div class="acts"><button class="btn pri" data-close autofocus>확인</button></div>`)}
+  if(S.useSurvey&&S.survey&&S.students.length){svNote=msg;go(3)}else tell(msg);
+}
+/* 명단 점검: 지금 명단에서 눈에 띄는 것(반별 인원, 빠진 번호, 겹친 반·번호, 못 찾은 상대) */
+function renderCheck(){
+  const box=$('#chk'),st=S.students;if(!st.length){box.innerHTML='';return}
+  const cs=[...new Set(st.map(s=>s.cls))].sort((a,b)=>a-b),iss=[];
+  const noNum=st.filter(s=>s.num==='').length,noName=st.filter(s=>!s.real).length,seen=new Map();let dup=0;
+  st.forEach(s=>{if(s.num==='')return;const k=s.cls+'-'+s.num;if(seen.has(k))dup++;seen.set(k,1)});
+  if(noNum)iss.push(`번호 없는 학생 ${noNum}명`);if(dup)iss.push(`반·번호가 겹치는 학생 ${dup}명`);if(noName&&noName<st.length)iss.push(`이름 없는 학생 ${noName}명`);
+  const pn=S.pend.length;if(pn)iss.push(`상대를 못 찾은 관계 ${pn}건`);
+  box.innerHTML=`<div class="banner" style="background:${iss.length?'var(--warnbg)':'var(--okbg)'};color:${iss.length?'var(--warn)':'var(--ok)'}">명단 점검 · ${cs.map(c=>{const g=st.filter(s=>s.cls===c);return `${c}반 ${g.length}명(남 ${g.filter(s=>s.sex==='남').length}·여 ${g.filter(s=>s.sex==='여').length})`}).join(' · ')} · 모두 ${st.length}명${iss.length?' — 살펴볼 것: '+iss.join(', '):' — 걸리는 곳 없음'}</div>`;
+}
 function renderSurveyTab(){
   $('#svState').innerHTML=S.survey?`설문 응답 <b>${S.survey.length-1}건</b>을 받아 뒀어 · ${S.svInfo?'명단에 반영함':S.students.length?'아직 반영 전 — ‘합쳐 보기’에서 반영해':'관찰 명단을 올리면 합쳐서 보여 줄게'}${S.sample?' · 가상의 예시 응답이야':''}`:'아직 받은 설문이 없어.';
   $('#svDrop').disabled=!S.survey;
@@ -728,6 +756,7 @@ function surveyReview(A){
   const note=svNote;svNote='';
   box.innerHTML=(`<h2>관찰 + 설문 합쳐 보기</h2>${note?`<div class="note" style="background:var(--okbg);color:var(--ok)">${esc(note)}</div>`:''}
 <div class="sub">응답 ${A.n}명 · 응답 없음 ${A.none}명${A.unk.length?` · 명단에 없는 응답 ${A.unk.length}건(${esc(A.unk.slice(0,5).join(', '))}${A.unk.length>5?' …':''})`:''}${A.miss?` · 누구인지 못 찾은 친구 이름 ${A.miss}건`:''}.<br>칸에 들어 있는 값은 선생님 관찰(명단)이야. 파란 글씨는 설문에서 나온 제안이고, ‘어려움’ 제안과 짝친구만 미리 칸에 넣어 뒀어. 둘을 견줘 보고 칸을 직접 고친 뒤 반영해.</div>
+${A.noResp.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">응답 없는 학생 ${A.noResp.length}명 보기</summary><div class="sub" style="margin-top:4px">${A.noResp.map(x=>`${x.cls}반 ${esc(x.num)}번 ${esc(nm(x))}`).join(' · ')}<br>설문을 마저 받으면 응답 시트를 다시 올려. 오케스트라부원 여부는 설문 답으로 채우니, 응답 없는 부원은 명단 표에서 직접 체크해.</div></details>`:''}
 <label class="row sub" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="svAll" style="width:18px;height:18px"${hasSug?'':' checked'}> 응답한 학생 모두 보기 (끄면 제안이 있는 학생만)</label>
 <div class="scroll"><table class="sv${hasSug?' only':''}" id="svTbl"><tr><th>학생</th><th>설문에서 본 모습</th><th>교우</th><th>짝친구</th><th>학습</th><th>리더</th><th>오케</th></tr>${A.res.map(o=>{const s=o.s,socV=o.sug.soc===1?1:s.soc,budV=socV===1?(s.buddy||o.sug.buddy||0):0;
   const cand=[];[byId(s.buddy),byId(o.sug.buddy),...o.p,...o.by].forEach(y=>{if(y&&y!==s&&!cand.includes(y))cand.push(y)});
@@ -823,27 +852,35 @@ $('#bLoad').onclick=()=>{openDlg(`<h3>작업 파일 열기</h3><div class="sub">
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadJSON(r.result);r.readAsText(f);e.target.value=''};
 
 /* ============ 편성 실행 ============ */
-function run(keep){
+/* 한 번 계산(적용은 하지 않음): 명단을 올린 순서와 상관없이 같은 결과가 나오도록 반·번호 순으로 세워 놓고 계산한다 */
+function calc(seed,keep){
+  const ord=S.students.slice().sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0)||String(x.real).localeCompare(String(y.real),'ko')||x.id-y.id);
+  const M=buildModel({...S,students:ord});
+  if(keep)ord.forEach((s,i)=>{if(S.manual[s.id]!=null&&s.to>=0&&s.to<S.K)M.lock[i]=s.to});
+  const r=solve(M,seed);return {ord,a:r.a,cost:r.cost};
+}
+function run(keep,tries){
   const clash=S.rels.find(r=>{if(r.t!=='sv')return false;const x=byId(r.a),y=byId(r.b);return x&&y&&x.lock>=0&&x.lock<S.K&&x.lock===y.lock});
   if(clash)return tell('학교폭력 분리로 묶인 두 학생이 같은 반에 고정돼 있어. ‘반 고정’을 먼저 풀어.');
-  $('#busy').classList.add('on');
-  setTimeout(()=>{
-    try{
-      if(S.useSurvey&&S.survey)analyzeSurvey(S.survey);else S.students.forEach(x=>delete x.pk);
-      /* 명단을 올린 순서와 상관없이 같은 결과가 나오도록 반·번호 순으로 세워 놓고 계산한다 */
-      const ord=S.students.slice().sort((x,y)=>x.cls-y.cls||(+x.num||0)-(+y.num||0)||String(x.real).localeCompare(String(y.real),'ko')||x.id-y.id);
-      const M=buildModel({...S,students:ord});
-      if(keep)ord.forEach((s,i)=>{if(S.manual[s.id]!=null&&s.to>=0&&s.to<S.K)M.lock[i]=s.to});
-      const r=solve(M,S.seed);ord.forEach((s,i)=>s.to=r.a[i]);
-      if(!keep){S.manual={};S.log=[]}else S.log.push({t:new Date().toLocaleString('ko-KR'),note:'손댄 학생은 그대로 두고 나머지를 다시 맞춤'});
-      S.done=true;S.stale=false;S.when=new Date().toLocaleString('ko-KR');}
-    finally{$('#busy').classList.remove('on')}
+  const busy=$('#busy'),n=tries||1;let best=null,bestSeed=S.seed,i=0;
+  busy.textContent=n>1?`여러 안을 견주는 중… 1/${n}`:'고르게 나누는 중…';busy.classList.add('on');
+  if(S.useSurvey&&S.survey)analyzeSurvey(S.survey);else S.students.forEach(x=>delete x.pk);
+  const step=()=>{
+    try{const seed=(S.seed+i-1)%99999+1,r=calc(seed,keep);if(!best||r.cost<best.cost-1e-9){best=r;bestSeed=seed}}
+    catch(e){busy.classList.remove('on');return tell('편성하다가 문제가 생겼어. 명단을 확인하고 다시 눌러 줘.')}
+    if(++i<n){busy.textContent=`여러 안을 견주는 중… ${i+1}/${n}`;return setTimeout(step,30)}
+    best.ord.forEach((s,k)=>s.to=best.a[k]);S.seed=bestSeed;$('#seed').value=S.seed;
+    if(!keep){S.manual={};S.log=[]}else S.log.push({t:new Date().toLocaleString('ko-KR'),note:'손댄 학생은 그대로 두고 나머지를 다시 맞춤'});
+    if(n>1)S.log.push({t:new Date().toLocaleString('ko-KR'),note:`편성 번호 ${n}개를 견줘 벌점이 가장 낮은 ${bestSeed}번을 고름`});
+    S.done=true;S.stale=false;S.when=new Date().toLocaleString('ko-KR');busy.classList.remove('on');
     renderResult();renderReport();go(4);
     if(relState().some(q=>q.r.t==='sv'&&!q.ok))tell('학교폭력 분리를 모두 지킬 수 없었어. 서로 떨어져야 하는 학생이 학급 수보다 많이 얽혀 있는지 확인해.');
-  },40);
+  };
+  setTimeout(step,40);
 }
 $('#bRun').onclick=$('#bRun2').onclick=()=>run();
 $('#bRefit').onclick=()=>run(true);
+$('#bBest').onclick=()=>{const f=()=>run(false,6);Object.keys(S.manual).length?ask('여러 안을 견줘 새로 고르면 손으로 옮긴 기록이 사라져. 계속할까?','가장 고른 안 찾기',f):f()};
 $('#bAlt').onclick=()=>{const f=()=>{S.seed=S.seed%99999+1;$('#seed').value=S.seed;run()};Object.keys(S.manual).length?ask('다른 안을 만들면 손으로 옮긴 기록이 사라져. 계속할까?','다른 안 보기',f):f()};
 
 /* ============ 통계 ============ */
@@ -1047,10 +1084,42 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 document.addEventListener('click',e=>{if(e.target.id==='svOpen')go(3)});
 function renderAll(){renderSettings();renderTable();renderResult();renderReport();$('#showReal').checked=$('#showReal2').checked=S.showReal;$('#hideAttr').checked=S.hideAttr}
-window.addEventListener('beforeunload',e=>{if(S.students.length&&!S.sample){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(S.students.length&&!S.sample&&!aKey){e.preventDefault();e.returnValue=''}});
+/* 임시 저장(선택): 암호로 잠가(AES-GCM) 이 브라우저에만 둔다. 암호는 어디에도 저장하지 않는다. */
+const AK='classmaker.autosave.v1';let aKey=null,aSalt=null,aLast='',aWhen='';
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)},unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const asCan=()=>{try{return !!(window.crypto&&crypto.subtle&&window.localStorage)}catch(e){return false}};
+async function asKey(pw,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function asSave(force){
+  if(!aKey)return;const {showReal,hideAttr,...keep}=S,j=JSON.stringify(keep);if(j===aLast&&!force)return;
+  try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aKey,new TextEncoder().encode(j)));
+    aWhen=new Date().toLocaleString('ko-KR');localStorage.setItem(AK,JSON.stringify({salt:b64(aSalt),iv:b64(iv),ct:b64(ct),when:aWhen,at:Date.now()}));aLast=j;asShow()}
+  catch(e){$('#asState').textContent='저장하지 못했어(브라우저 저장 공간을 쓸 수 없음). 작업 파일로 보관해.'}
+}
+function asShow(){$('#asState').textContent=aKey?`켜짐 · 암호로 잠가 이 기기에만 저장${aWhen?' · '+aWhen:''}`:'꺼짐 — 새로 고치면 사라져';$('#asOn').hidden=!!aKey;$('#asOff').hidden=!aKey;$('#asPill').hidden=!aKey}
+function asDrop(){try{localStorage.removeItem(AK)}catch(e){}aKey=null;aLast='';aWhen='';asShow()}
+$('#asOn').onclick=()=>{
+  if(!asCan())return tell('이 브라우저에서는 임시 저장을 쓸 수 없어. ‘작업 파일 보관’을 써.');
+  openDlg(`<h3>임시 저장 켜기</h3><div class="sub">작업 내용을 암호로 잠가 이 기기의 이 브라우저에만 저장해. 몇 초마다 자동으로 저장돼서, 새로 고치거나 닫아도 암호를 넣으면 이어서 할 수 있어. 암호는 저장하지 않으니 잊으면 되살릴 수 없어. 2주가 지나면 스스로 지워져. 공용 PC에서는 켜지 마.</div><input type="password" id="asPw" placeholder="암호 (4자 이상)" autocomplete="new-password" style="border:1px solid var(--line);border-radius:8px;padding:9px;min-height:42px;width:100%;margin-top:10px;background:var(--card)"><div class="sub" id="asMsg" style="margin-top:6px"></div><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="asGo">켜기</button></div>`);
+  $('#asGo').onclick=async()=>{const pw=$('#asPw').value;if(pw.length<4)return $('#asMsg').textContent='암호를 4자 이상 넣어.';aSalt=crypto.getRandomValues(new Uint8Array(16));aKey=await asKey(pw,aSalt);closeDlg();await asSave(true);tell('임시 저장을 켰어. 편성이 끝나면 ‘끄고 지우기’를 눌러.')};
+};
+$('#asOff').onclick=()=>ask('임시 저장을 끄고 이 기기에 저장된 내용을 지울까? 지금 화면의 작업은 그대로 남아.','끄고 지우기',asDrop);
+setInterval(()=>asSave(),3000);
+function asRestore(){
+  let o=null;try{o=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+  if(!o||!asCan())return false;
+  if(Date.now()-(o.at||0)>14*864e5){asDrop();return false}
+  openDlg(`<h3>임시 저장된 작업이 있어</h3><div class="sub">${esc(o.when||'')}에 저장한 작업이야. 암호를 넣으면 이어서 할 수 있어.</div><input type="password" id="asPw" placeholder="암호" autocomplete="off" autofocus style="border:1px solid var(--line);border-radius:8px;padding:9px;min-height:42px;width:100%;margin-top:10px;background:var(--card)"><div class="sub" id="asMsg" style="margin-top:6px"></div><div class="acts"><button class="btn" id="asNew">지우고 새로 시작</button><button class="btn pri" id="asGo">이어서 하기</button></div>`);
+  const go2=async()=>{try{const salt=unb(o.salt),k=await asKey($('#asPw').value,salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(o.iv)},k,unb(o.ct));
+      const d=JSON.parse(new TextDecoder().decode(pt));Object.assign(S,d,{showReal:false,hideAttr:false});aKey=k;aSalt=salt;aWhen=o.when||'';const {showReal,hideAttr,...keep}=S;aLast=JSON.stringify(keep);closeDlg();renderAll();asShow();go(S.done?4:S.students.length?2:0)}
+    catch(e){$('#asMsg').textContent='암호가 맞지 않아.'}};
+  $('#asGo').onclick=go2;$('#asPw').onkeydown=e=>{if(e.key==='Enter')go2()};
+  $('#asNew').onclick=()=>{asDrop();closeDlg();askGrade()};
+  return true;
+}
 S.seed=1+Math.floor(Math.random()*999);
-renderAll();
-askGrade();
+renderAll();asShow();
+if(!asRestore())askGrade();
 </script>
 </body>
 </html>
