@@ -237,19 +237,24 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 /* 카드 보기: 선수 카드처럼 크게 */
 .board.cards{grid-template-columns:repeat(var(--k,3),minmax(280px,1fr));overflow-x:auto;align-items:start;padding-bottom:8px}
 .board .list{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;padding:10px 8px}
-.half{display:flex;flex-direction:column;gap:4px;min-width:0}
-.half h4{margin:0;padding:2px 8px 4px;font-size:12px;font-weight:700;color:var(--sub);border-bottom:2px solid #3b82f6}.half.f h4{border-color:#d9588c}
+.half{--g:#2f7df6;display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--g) 9%,var(--card));border:1px solid color-mix(in srgb,var(--g) 22%,transparent)}
+.half.f{--g:#e0508c}
+.half h4{margin:0 0 2px;padding:6px 10px;font-size:13px;font-weight:800;color:#fff;background:var(--g);border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.half h4 span{font-weight:700;opacity:.95}
 .board.cards .list{gap:8px;padding:10px}.board.cards .half{gap:8px}
-.pc{width:auto;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;text-align:center;padding:0 0 10px;border-radius:16px;overflow:hidden;color:var(--tx);background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px color-mix(in srgb,var(--c) 14%,transparent);transition:transform .12s,box-shadow .12s}
+.pc{width:auto;height:180px;min-height:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;text-align:center;padding:0 0 10px;border-radius:16px;overflow:hidden;color:var(--tx);background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px color-mix(in srgb,var(--c) 14%,transparent);transition:transform .12s,box-shadow .12s}
 .pc:hover{background:var(--card);transform:translateY(-2px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 10px 22px color-mix(in srgb,var(--c) 26%,transparent)}
 .pc .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:7px 10px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 62%,#fff))}
-.pc .top .k{font-size:22px;line-height:1}.pc .top .sx{font-size:12px;border-radius:99px;padding:2px 9px;background:#fff;color:#2563eb}.pc .top .sx.f{color:#d6417e}
-.pc .nm{font-size:17px;font-weight:800;line-height:1.25;padding:10px 6px 2px;word-break:keep-all}
-.pc .from{font-size:11px;color:var(--sub)}
+.pc .top .k{font-size:22px;line-height:1}.pc .top .sx{font-size:12px;border-radius:99px;padding:2px 9px;background:#fff;color:#2f7df6}.pc .top .sx.f{color:#e0508c}
+.pc .nm{font-size:17px;font-weight:800;line-height:1.25;padding:9px 6px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .from{font-size:11px;color:var(--sub);line-height:1.2}
 .pc .st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 8px 0;padding:7px 2px;border-radius:10px;background:color-mix(in srgb,var(--c) 8%,var(--bg))}
 .pc .st i{display:block;font-style:normal;font-size:10px;color:var(--sub)}.pc .st b{font-size:15px}
 .pc .st b.good{color:var(--ac)}.pc .st b.warn{color:var(--warn)}.pc .st b.bad{color:var(--bad)}
-.pc .bds{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:6px 6px 0}
+.pc .bds{display:flex;flex-wrap:nowrap;gap:3px;justify-content:center;margin:6px 6px 0;height:20px;overflow:hidden}
+.pc .bds .bd{white-space:nowrap;flex:none}
+.pc>*{flex:none}
+.hide .pc{height:auto;padding-bottom:12px}.hide .pc .bds{display:none}
 .pc .bd{background:var(--soft);color:var(--sub)}.pc .bd.mn{background:var(--tx);color:var(--card)}
 .hide .pc .st{display:none}
 #dropBar{position:fixed;top:0;left:0;right:0;z-index:45;display:flex;gap:8px;padding:10px;background:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.2)}
@@ -887,7 +892,7 @@ function renderResult(){
   $('#board').className='board'+(S.hideAttr?' hide':'')+(card?' cards':'');$('#board').style.setProperty('--k',K);
   $('#board').innerHTML=Array.from({length:K},(_,k)=>{
     const list=S.students.filter(s=>s.to===k).sort((a,b)=>a.sex.localeCompare(b.sex)||a.nick.localeCompare(b.nick,'ko'));
-    return `<div class="cls" data-k="${k}" style="--c:${CC[k%12]}"><div class="hd"><h3><span class="lt">${CN[k]}</span>${CN[k]}반 <small>${list.length}명</small></h3><div class="meta">남 ${g('남학생')[k]} 여 ${g('여학생')[k]}<span class="sens"><br>학습 상 ${g('학습 상')[k]} · 중 ${g('학습 중')[k]} · 하 ${g('학습 하')[k]}<br>생활지도 2단계↑ ${g('생활지도 2단계 이상')[k]} · 교우 어려움 ${g('교우 관계 어려움')[k]} · 특수 ${g('특수교육대상')[k]} · 부담 ${g('지도 부담 지수')[k]}</span></div></div><div class="list">${[['남','m'],['여','f']].map(([sx,c])=>{const part=list.filter(x=>x.sex===sx);return `<div class="half ${c}"><h4>${sx} ${part.length}명</h4>${part.map(s=>card?`<button class="chip pc" data-id="${s.id}"><span class="top"><span class="k">${CN[k]}</span><span class="sx${s.sex==='여'?' f':''}">${s.sex}</span></span><span class="nm">${esc(nm(s))}</span>${S.showReal?`<span class="from">현재 ${s.cls}반 ${esc(s.num)}번</span>`:''}<span class="st"><span><i>학습</i><b class="${s.acad===3?'good':s.acad===1?'warn':''}">${AL[s.acad]}</b></span><span><i>생활</i><b class="${s.care===3?'bad':s.care===2?'warn':''}">${s.care}</b></span><span><i>교우</i><b class="${s.soc===3?'good':s.soc===1?'warn':''}">${SL[s.soc]}</b></span></span><span class="bds">${S.manual[s.id]!=null?'<span class="bd mn">조정</span>':''}${s.sped?'<span class="bd">특수</span>':''}${s.sup?`<span class="bd">배려${s.supWhy?'·'+esc(s.supWhy):''}</span>`:''}${s.exec?`<span class="bd">${EX[s.exec]}</span>`:s.lead?'<span class="bd">리더</span>':''}${s.orch?'<span class="bd">오케</span>':''}</span></button>`:`<button class="chip" data-id="${s.id}"><span class="dot${s.sex==='여'?' f':''}" title="${s.sex}"></span><span class="nm">${esc(nm(s))}</span>${badges(s)}</button>`).join('')}</div>`}).join('')}</div></div>`}).join('');
+    return `<div class="cls" data-k="${k}" style="--c:${CC[k%12]}"><div class="hd"><h3><span class="lt">${CN[k]}</span>${CN[k]}반 <small>${list.length}명</small></h3><div class="meta">남 ${g('남학생')[k]} 여 ${g('여학생')[k]}<span class="sens"><br>학습 상 ${g('학습 상')[k]} · 중 ${g('학습 중')[k]} · 하 ${g('학습 하')[k]}<br>생활지도 2단계↑ ${g('생활지도 2단계 이상')[k]} · 교우 어려움 ${g('교우 관계 어려움')[k]} · 특수 ${g('특수교육대상')[k]} · 부담 ${g('지도 부담 지수')[k]}</span></div></div><div class="list">${[['남','m'],['여','f']].map(([sx,c])=>{const part=list.filter(x=>x.sex===sx);return `<div class="half ${c}"><h4>${sx==='남'?'♂ 남학생':'♀ 여학생'}<span>${part.length}명</span></h4>${part.map(s=>card?`<button class="chip pc" data-id="${s.id}"><span class="top"><span class="k">${CN[k]}</span><span class="sx${s.sex==='여'?' f':''}">${s.sex}</span></span><span class="nm">${esc(nm(s))}</span>${S.showReal?`<span class="from">현재 ${s.cls}반 ${esc(s.num)}번</span>`:''}<span class="st"><span><i>학습</i><b class="${s.acad===3?'good':s.acad===1?'warn':''}">${AL[s.acad]}</b></span><span><i>생활</i><b class="${s.care===3?'bad':s.care===2?'warn':''}">${s.care}</b></span><span><i>교우</i><b class="${s.soc===3?'good':s.soc===1?'warn':''}">${SL[s.soc]}</b></span></span><span class="bds">${S.manual[s.id]!=null?'<span class="bd mn">조정</span>':''}${s.sped?'<span class="bd">특수</span>':''}${s.sup?`<span class="bd">배려${s.supWhy?'·'+esc(s.supWhy):''}</span>`:''}${s.exec?`<span class="bd">${EX[s.exec]}</span>`:s.lead?'<span class="bd">리더</span>':''}${s.orch?'<span class="bd">오케</span>':''}</span></button>`:`<button class="chip" data-id="${s.id}"><span class="dot${s.sex==='여'?' f':''}" title="${s.sex}"></span><span class="nm">${esc(nm(s))}</span>${badges(s)}</button>`).join('')}</div>`}).join('')}</div></div>`}).join('');
 }
 $('#hideAttr').onchange=e=>{S.hideAttr=e.target.checked;renderResult()};
 $('#board').addEventListener('click',e=>{if(skipClick)return;const b=e.target.closest('.chip');if(b)studentDlg(+b.dataset.id)});
