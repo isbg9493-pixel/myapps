@@ -226,9 +226,9 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
 .seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:34px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 /* 카드 보기: 선수 카드처럼 크게 */
-.board.cards{grid-template-columns:1fr}
-.board.cards .list{flex-direction:row;flex-wrap:wrap;gap:10px;padding:12px}
-.pc{width:136px;min-height:150px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;text-align:center;padding:10px 8px 12px;border-radius:14px 14px 26px 26px;color:#2b2208;background:linear-gradient(165deg,#fbf3d3 0%,#eed998 48%,#d9bb62 100%);border:1px solid #c8a94f;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.board.cards{grid-template-columns:repeat(var(--k,3),minmax(280px,1fr));overflow-x:auto;align-items:start;padding-bottom:8px}
+.board.cards .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px}
+.pc{width:auto;min-height:150px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;text-align:center;padding:10px 8px 12px;border-radius:14px 14px 26px 26px;color:#2b2208;background:linear-gradient(165deg,#fbf3d3 0%,#eed998 48%,#d9bb62 100%);border:1px solid #c8a94f;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .pc:hover{background:linear-gradient(165deg,#fff8dc 0%,#f3e0a4 48%,#e0c36c 100%)}
 .pc .top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .pc .top .k{font-size:24px;line-height:1}.pc .top .sx{font-size:12px;border-radius:6px;padding:2px 7px;color:#fff;background:#3b82f6}.pc .top .sx.f{background:#d9588c}
@@ -260,7 +260,7 @@ table.in:not(.mask) .nick,table.in:not(.mask) th:first-child{display:none}
       </div>
       <div class="banner" id="stale" hidden>편성 뒤에 명단이나 설정이 바뀌었어. ‘반 편성하기’를 다시 눌러야 반영돼.</div>
       <div class="kpis" id="kpis"></div>
-      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 옮길 수 있고, 끌어서 다른 반에 놓아도 돼(끌기 시작하면 화면 위에 반 이름 띠가 떠. 다른 학생 위에 놓으면 맞바꿔). 터치 화면에서는 길게 눌렀다가 끌어. 반 이름은 담임 배정 전이라 A·B·C로 표시해.</div>
+      <div class="sub" style="margin-top:8px">학생을 누르면 배정 근거를 보고 옮길 수 있고, 끌어서 다른 반에 놓아도 돼(화면 위에 뜨는 반 이름 띠에 놓아도 되고, 다른 학생 위에 놓으면 맞바꿔). 터치 화면에서는 길게 눌렀다가 끌어. 반 이름은 담임 배정 전이라 A·B·C로 표시해.</div>
     </div>
     <div class="board" id="board"></div>
   </div>
@@ -820,7 +820,7 @@ function renderResult(){
   const g=l=>rows.find(r=>r.l===l).v;
   const card=S.view==='card',AL=['','하','중','상'],SL=['','어려움','보통','좋음'];
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
-  $('#board').className='board'+(S.hideAttr?' hide':'')+(card?' cards':'');
+  $('#board').className='board'+(S.hideAttr?' hide':'')+(card?' cards':'');$('#board').style.setProperty('--k',K);
   $('#board').innerHTML=Array.from({length:K},(_,k)=>{
     const list=S.students.filter(s=>s.to===k).sort((a,b)=>a.sex.localeCompare(b.sex)||a.nick.localeCompare(b.nick,'ko'));
     return `<div class="cls" data-k="${k}"><h3>${CN[k]}반</h3><div class="meta">${list.length}명 · 남 ${g('남학생')[k]} 여 ${g('여학생')[k]}<span class="sens"><br>학습 상 ${g('학습 상')[k]} · 중 ${g('학습 중')[k]} · 하 ${g('학습 하')[k]}<br>생활지도 2단계↑ ${g('생활지도 2단계 이상')[k]} · 교우 어려움 ${g('교우 관계 어려움')[k]} · 특수 ${g('특수교육대상')[k]} · 부담 ${g('지도 부담 지수')[k]}</span></div><div class="list">${list.map(s=>card?`<button class="chip pc" data-id="${s.id}"><span class="top"><span class="k">${CN[k]}</span><span class="sx${s.sex==='여'?' f':''}">${s.sex}</span></span><span class="nm">${esc(nm(s))}</span>${S.showReal?`<span class="from">현재 ${s.cls}반 ${esc(s.num)}번</span>`:''}<span class="st"><span><i>학습</i><b>${AL[s.acad]}</b></span><span><i>생활</i><b>${s.care}</b></span><span><i>교우</i><b>${SL[s.soc]}</b></span></span><span class="bds">${S.manual[s.id]!=null?'<span class="bd mn">조정</span>':''}${s.sped?'<span class="bd">특수</span>':''}${s.sup?`<span class="bd">배려${s.supWhy?'·'+esc(s.supWhy):''}</span>`:''}${s.exec?`<span class="bd">${EX[s.exec]}</span>`:s.lead?'<span class="bd">리더</span>':''}</span></button>`:`<button class="chip" data-id="${s.id}"><span class="dot${s.sex==='여'?' f':''}" title="${s.sex}"></span><span class="nm">${esc(nm(s))}</span>${badges(s)}</button>`).join('')}</div></div>`}).join('');
