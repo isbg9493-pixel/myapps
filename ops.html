@@ -152,9 +152,10 @@ const consoleURL = p => 'https://console.firebase.google.com/project/' + p + '/d
 function verOf(txt) {
   let rv; try { rv = (JSON.parse(txt).rules || {})._rv; } catch (e) { return ''; }
   if (!rv) return '';
-  const k = Object.keys(rv)[0] || '';
-  const m = (k === '$v' ? String(rv.$v['.read'] || '') : k).match(/r\d{8}[a-z]/);
-  return m ? m[0] : '';
+  /* 예전 버전 키를 지우지 않고 쌓아 두는 앱(기기 수리 요청)이 있다 → 첫 키가 아니라 가장 뒤(최신) 버전을 고른다.
+     (2026-12-29: 첫 키만 봐서, 새 규칙을 게시하지 않았는데도 '최신'으로 보이던 것을 고침) */
+  const vs = Object.keys(rv).map(k => (k === '$v' ? String(rv.$v['.read'] || '') : k).match(/r\d{8}[a-z]/)).filter(Boolean).map(m => m[0]).sort();
+  return vs.length ? vs[vs.length - 1] : '';
 }
 async function rulesText(a) {
   for (const u of [RAW + a.r + '/main/database.rules.json', U + a.r + '/database.rules.json']) {
