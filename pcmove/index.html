@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교실 이사 전 PC 개인정보 정리 안내</title>
+<meta name="claude:search" content="학년말에 교실을 옮기는 교사가 업무용 윈도우 PC에 남은 개인정보를 정리하는 순서를 안내하는 페이지. 백업 체크리스트를 누르며 확인하고, 윈도우 11과 10을 골라 새 계정을 만들고 예전 계정을 지우는 단계를 따라 한다. 밝고 차분한 카드형 안내문이며 휴대폰에서도 볼 수 있고 인쇄할 수 있다.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;
+  --blue:#0066cc;--blue-soft:#eaf2fd;--red:#c9302c;--red-soft:#fdf0ef;--green:#1f8a4c;--green-soft:#eaf6ef;--amber:#8a5a00;--amber-soft:#fdf5e3;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#2c2c2e;
+  --blue:#4da3ff;--blue-soft:#10263d;--red:#ff6961;--red-soft:#33171a;--green:#4cd47e;--green-soft:#12301f;--amber:#ffc55c;--amber-soft:#33280f;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:0 18px 80px}
+header{padding-top:14px}
+h1{font:400 34px/1.2 "Jua","Pretendard",sans-serif;margin:8px 0 10px}
+h2{font:400 25px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--sub)}
+.card{background:var(--card);border-radius:var(--r);padding:22px;margin:16px 0}
+.eyebrow{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.04em}
+ul,ol{margin:0;padding-left:1.25em}
+li{margin:5px 0}
+b.k{background:var(--blue-soft);color:var(--blue);padding:1px 7px;border-radius:6px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+code{overflow-wrap:anywhere;font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:2px 6px;border-radius:6px}
+a{color:var(--blue)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding:10px 18px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;border:0;background:var(--card);color:var(--sub);font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--text);color:var(--bg)}
+.tabs button.done::after{content:" ✓";color:var(--green)}
+.tabs button[aria-selected=true].done::after{color:inherit}
+.next{display:flex;gap:10px;margin:18px 0 0}
+.next button{border:0;font:inherit;font-weight:700;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:50px;background:var(--card);color:var(--text)}
+.next button.go{flex:1;background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.next button.go{color:#000}}
+.next button:disabled{background:var(--line);color:var(--sub);cursor:default}
+.hint{font-size:14px;color:var(--sub);margin:8px 2px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){.tabs{gap:4px;padding-left:10px;padding-right:10px;margin:0 -18px}.tabs button{font-size:13.5px;padding:9px 10px}body{font-size:16px}h1{font-size:28px}h2{font-size:22px}.card{padding:18px}}
+@media print{.panel[hidden],#m1,#m2{display:block!important}body{background:#fff;font-size:12pt}.card{border:1px solid #ccc;break-inside:avoid;margin:10px 0;padding:14px}.noprint{display:none!important}.os{display:block!important}main{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="tabs noprint" role="tablist" aria-label="단계">
+  <button type="button" role="tab" data-go="start" aria-selected="true">시작</button>
+  <button type="button" role="tab" data-go="backup" aria-selected="false">1 자료 옮기기</button>
+  <button type="button" role="tab" data-go="account" aria-selected="false">2 계정 정리</button>
+  <button type="button" role="tab" data-go="finish" aria-selected="false">3 마무리</button>
+  <button type="button" role="tab" data-go="help" aria-selected="false">도움말</button>
+</nav>
+
+<div class="panel" id="p-start">
+<header>
+  <div class="eyebrow">학년말 정보보안 안내</div>
+  <h1>교실 옮기기 전,<br>내 PC 개인정보 정리하기</h1>
+  <p class="sub">포맷하지 않아도 됩니다. <b>새 계정을 만들고 예전 계정을 지우면</b> 내 자료와 로그인 기록이 한 번에 정리됩니다. 20분쯤 걸립니다.</p>
+</header>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.flow div{background:var(--bg);border-radius:12px;padding:12px 10px;font-size:14px;line-height:1.4}
+.flow b{display:block;font-size:12px;color:var(--blue);margin-bottom:2px}
+@media (max-width:520px){.flow{grid-template-columns:1fr}}
+</style>
+<section class="card">
+  <h3>전체 흐름</h3>
+  <p class="sub">다음에 이 PC를 쓰실 선생님께 학생·학부모 개인정보, 메신저 대화, 저장된 비밀번호가 넘어가지 않게 하는 작업입니다.</p>
+  <div class="flow">
+    <div><b>1단계</b>필요한 자료 옮기기</div>
+    <div><b>2단계</b>새 계정을 만들고, 그 계정으로 로그인해 예전 계정 지우기</div>
+    <div><b>3단계</b>남은 흔적 확인</div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>시작하기 전에</h3>
+  <ul>
+    <li><b>언제</b> — 생활기록부 마감 등 학년말 업무를 이 PC에서 모두 끝낸 뒤, 교실을 비우기 직전에 합니다.</li>
+    <li><b>어떤 계정</b> — 혼자 쓰던 내 계정만 지웁니다. 여럿이 함께 쓰는 계정은 지우지 않습니다.</li>
+    <li><b>넘길 자료</b> — 다음 담당 선생님이 이어서 써야 할 업무 자료는 지우기 전에 먼저 전달합니다.</li>
+  </ul>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two>div{border-radius:14px;padding:16px}
+.gone{background:var(--red-soft)}.gone h3{color:var(--red)}
+.stay{background:var(--amber-soft)}.stay h3{color:var(--amber)}
+.two ul{font-size:15px}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+</style>
+<section class="card">
+  <h2>무엇이 지워지고, 무엇이 남나요</h2>
+  <p class="sub">계정을 지우면 그 계정의 사용자 폴더(<code>C:\Users\내이름</code>)가 통째로 사라집니다. 그 밖의 장소는 그대로 남습니다.</p>
+  <div class="two">
+    <div class="gone">
+      <h3>함께 지워집니다</h3>
+      <ul>
+        <li>바탕 화면의 모든 파일과 폴더</li>
+        <li>문서 · 사진 · 동영상 · 음악 · 다운로드</li>
+        <li>엣지 · 크롬의 로그인 정보, 저장된 비밀번호, 방문 · 검색 기록, 즐겨찾기</li>
+        <li>교육청 메신저의 쪽지 · 대화, 받은 파일 <span class="sub">(받은 파일 위치를 바꾸지 않았을 때)</span></li>
+        <li>카카오톡 로그인 · 대화, 받은 파일 <span class="sub">(위와 같음)</span></li>
+        <li>한글 · 오피스의 최근 문서 목록과 개인 설정</li>
+        <li>업무포털 · 나이스 접속용 보안 프로그램 중 계정에 설치된 것, 줌처럼 계정에만 설치된 프로그램 <span class="sub">(다음 분이 다시 설치)</span></li>
+      </ul>
+    </div>
+    <div class="stay">
+      <h3>남습니다 · 직접 정리</h3>
+      <ul>
+        <li><code>C:\GPKI</code> 폴더의 인증서</li>
+        <li>D 드라이브 등 다른 드라이브의 자료</li>
+        <li>C 드라이브 바로 아래에 직접 만든 폴더</li>
+        <li>받은 파일 위치를 다른 곳으로 바꿔 둔 메신저 · 카카오톡 파일</li>
+        <li>한글, 오피스, 메신저 같은 프로그램 자체 <span class="sub">(설정만 초기화)</span></li>
+        <li>따로 설치한 프로그램의 자료 <span class="sub">(프로그램마다 다름)</span></li>
+        <li>꽂아 둔 USB, 내 클라우드</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="next noprint"><button type="button" class="go" data-go="backup">다음: 자료 옮기기</button></div>
+</div>
+
+<div class="panel" id="p-backup" hidden>
+<style>
+.check{list-style:none;padding:0;margin:12px 0 0}
+.check li{margin:0;border-top:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;cursor:pointer;min-height:44px}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:2px 0 0;border:2px solid var(--sub);border-radius:50%;transition:.15s}
+.check input:checked{background:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.check input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.check input:checked+span{color:var(--sub)}
+.check small{display:block;color:var(--sub);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.stop{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:600;margin-top:14px}
+</style>
+<section class="card">
+  <div class="eyebrow">1단계</div>
+  <h2>필요한 자료 옮기기</h2>
+  <p class="sub">한 번 지운 계정은 되살릴 수 없습니다. 하나씩 누르며 확인해 주세요. 옮길 곳은 새 교실 PC로 가져갈 업무용 USB나 학교에서 쓰는 저장 공간입니다.</p>
+  <div class="bar noprint"><i id="bar"></i></div>
+  <p class="sub noprint" id="count" style="font-size:14px;margin:6px 0 0"></p>
+  <ul class="check" id="backup">
+    <li><label><input type="checkbox" id="c1"><span>바탕 화면 · 문서 · 다운로드에서 계속 쓸 자료를 옮겼다<small>사진 · 동영상 폴더도 함께 살펴보세요.</small></span></label></li>
+    <li><label><input type="checkbox" id="c2"><span>메신저와 카카오톡으로 받은 파일 중 필요한 것을 옮겼다<small>받은 파일 폴더는 보통 문서나 다운로드 안에 있습니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="c3"><span>브라우저 즐겨찾기를 내보냈다<small>엣지 · 크롬 즐겨찾기 관리에서 HTML 파일로 내보낼 수 있습니다. 저장된 비밀번호도 모두 사라집니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="c4"><span>인증서를 새 PC나 USB로 옮겼다<small><code>C:\GPKI</code> 폴더입니다. 옮긴 뒤 이 PC에서는 3단계에서 지웁니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="c5"><span>D 드라이브와 C 드라이브 바로 아래의 내 폴더를 확인했다<small>이곳은 계정을 지워도 남습니다. 옮길 것은 옮기고 나머지는 직접 지워 주세요.</small></span></label></li>
+    <li><label><input type="checkbox" id="c7"><span>다음 담당 선생님께 넘길 업무 자료를 전달했다<small>업무 인수인계 파일이 내 계정에만 있으면 함께 사라집니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="c6"><span>더 쓸 일이 없는 학생 · 학부모 개인정보 파일은 옮기지 않고 지우기로 했다<small>지난 학년 명부, 상담 기록, 연락처, 사진처럼 쓰임이 끝난 자료는 가져가지 않습니다.</small></span></label></li>
+  </ul>
+</section>
+
+<div class="next noprint"><button type="button" data-go="start">이전</button><button type="button" class="go" data-go="account" id="toAccount" disabled>다음: 계정 정리</button></div>
+<p class="hint noprint" id="backupHint">위 일곱 가지를 모두 확인하면 다음으로 넘어갈 수 있습니다.</p>
+</div>
+
+<div class="panel" id="p-account" hidden>
+<style>
+.seg{display:inline-flex;background:var(--bg);border-radius:11px;padding:3px;margin:8px 0 4px}
+.seg button{border:0;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.steps{list-style:none;padding:0;counter-reset:s;margin:12px 0 0}
+.steps>li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:15px;display:grid;place-items:center}
+.steps small{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.note{background:var(--amber-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+.note b{color:var(--amber)}
+.btn{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:12px;margin:6px 0 2px}
+.btn-url{font-size:14px;color:var(--sub);margin:4px 0 0;overflow-wrap:anywhere}
+.os[hidden]{display:none}
+.os-title{display:none}
+@media print{.os-title{display:block;margin-top:14px}}
+</style>
+<div class="seg noprint" role="group" aria-label="방법 고르기">
+  <button type="button" data-m="1" aria-pressed="true">도우미 프로그램으로</button>
+  <button type="button" data-m="2" aria-pressed="false">설정에서 직접</button>
+</div>
+<section class="card" id="m1" style="margin-top:8px">
+  <div class="eyebrow">2단계 · 방법 ①</div>
+  <h2>도우미 프로그램으로 하기</h2>
+  <p class="sub"><b>교실PC정리도우미</b> 압축 파일을 내려받아 쓰는 방법입니다. 지울 대상을 화면에 보여 주고, 계정 이름을 직접 입력해야만 지웁니다.</p>
+  <a class="btn" href="https://isbg9493-pixel.github.io/myapps/pcmove/교실PC정리도우미.zip" target="_blank" rel="noopener">도우미 프로그램 내려받기</a>
+  <p class="btn-url">폰으로 보고 계시면, 정리할 PC에서 이 주소를 열어 내려받으세요: https://isbg9493-pixel.github.io/myapps/pcmove/</p>
+  <ol class="steps">
+    <li>내려받은 파일의 압축을 풀고 <b class="k">교실PC정리도우미.bat</b> 을 두 번 누릅니다.<small>관리자 권한 확인 창이 뜨면 [예]를 누릅니다. 보안 경고가 뜨면 [추가 정보] → [실행]입니다.</small></li>
+    <li><b class="k">1</b> 을 눌러 사라질 자료와 남는 자료를 확인합니다.</li>
+    <li><b class="k">2</b> 를 눌러 새 계정을 만듭니다.<small>이름은 개인 이름 대신 교실 이름을 권합니다. 예) 5-1, 과학실</small></li>
+    <li>로그아웃한 뒤 새 계정으로 로그인합니다.<small>첫 로그인은 몇 분 걸립니다. 바탕 화면에 [교실PC정리도우미] 폴더가 보입니다.</small></li>
+    <li>도우미를 다시 실행해 <b class="k">3</b> 으로 예전 계정을 지웁니다.</li>
+    <li><b class="k">4</b> 로 인증서 · 다른 드라이브 · 휴지통 · 복원 지점에 남은 것을 정리합니다.</li>
+  </ol>
+</section>
+
+<section class="card" id="m2" style="margin-top:8px" hidden>
+  <div class="eyebrow">2단계 · 방법 ②</div>
+  <h2>설정에서 직접 하기</h2>
+  <p class="sub">프로그램이 실행되지 않거나 직접 하는 편이 편하실 때 쓰는 방법입니다. 윈도우 버전은 시작 단추가 화면 가운데에 있으면 11, 왼쪽 끝에 있으면 10입니다.</p>
+  <div class="seg noprint" role="group" aria-label="윈도우 버전">
+    <button type="button" data-os="11" aria-pressed="true">윈도우 11</button>
+    <button type="button" data-os="10" aria-pressed="false">윈도우 10</button>
+  </div>
+
+  <div class="os" id="os11">
+    <h3 class="os-title">윈도우 11</h3>
+    <ol class="steps">
+      <li>시작 → <b class="k">설정</b> → <b class="k">계정</b> → <b class="k">다른 사용자</b><small>시작 메뉴에서 "다른 사용자"를 검색해도 됩니다. 버전에 따라 [가족 및 다른 사용자]로 보입니다.</small></li>
+      <li><b class="k">계정 추가</b> 를 누릅니다.</li>
+      <li><b class="k">이 사람의 로그인 정보를 가지고 있지 않습니다</b> 를 누릅니다.<small>약관 동의 화면이 나오면 [자세한 정보]를 눌러 확인한 뒤 동의합니다.</small></li>
+      <li><b class="k">Microsoft 계정 없이 사용자 추가</b> 를 누릅니다.</li>
+      <li>새 계정 이름과 암호를 넣고 [다음]을 누릅니다.<small>이 계정이 PC에 남습니다. 암호를 넣으면 보안 질문 세 가지도 정해야 합니다.</small></li>
+      <li>목록에서 새 계정을 눌러 <b class="k">계정 유형 변경</b> → <b class="k">관리자</b> → [확인]<small>이 단계를 빠뜨리면 예전 계정을 지울 수 없습니다.</small></li>
+      <li>시작 → 내 이름 → <b class="k">로그아웃</b><small>[사용자 전환]이 아니라 로그아웃입니다.</small></li>
+      <li>로그인 화면 왼쪽 아래에서 새 계정을 골라 로그인합니다.</li>
+      <li>다시 설정 → 계정 → 다른 사용자에서 예전 계정을 누르고 <b class="k">제거</b> → <b class="k">계정 및 데이터 삭제</b></li>
+    </ol>
+  </div>
+
+  <div class="os" id="os10" hidden>
+    <h3 class="os-title">윈도우 10</h3>
+    <ol class="steps">
+      <li>시작 → 톱니바퀴 <b class="k">설정</b> → <b class="k">계정</b> → <b class="k">가족 및 다른 사용자</b></li>
+      <li><b class="k">이 PC에 다른 사용자 추가</b> 를 누릅니다.</li>
+      <li><b class="k">이 사람의 로그인 정보를 가지고 있지 않습니다</b> 를 누릅니다.<small>약관 동의 화면이 나오면 [자세히]를 눌러 확인한 뒤 동의합니다.</small></li>
+      <li><b class="k">Microsoft 계정 없이 사용자 추가</b> 를 누릅니다.</li>
+      <li>새 계정 이름과 암호를 넣고 [다음]을 누릅니다.<small>이 계정이 PC에 남습니다. 암호를 넣으면 보안 질문 세 가지도 정해야 합니다.</small></li>
+      <li>목록에서 새 계정을 눌러 <b class="k">계정 유형 변경</b> → <b class="k">관리자</b> → [확인]<small>이 단계를 빠뜨리면 예전 계정을 지울 수 없습니다.</small></li>
+      <li>시작 → 사람 모양 아이콘 → <b class="k">로그아웃</b><small>[사용자 전환]이 아니라 로그아웃입니다.</small></li>
+      <li>로그인 화면 왼쪽 아래에서 새 계정을 골라 로그인합니다.</li>
+      <li>다시 설정 → 계정 → 가족 및 다른 사용자에서 예전 계정을 누르고 <b class="k">제거</b> → <b class="k">계정 및 데이터 삭제</b></li>
+    </ol>
+  </div>
+
+  <div class="note"><b>[제거]가 안 될 때</b> 예전 계정이 아직 로그인 상태로 남아 있는 것입니다. PC를 다시 시작한 뒤 새 계정으로만 로그인해서 다시 해 보세요.</div>
+</section>
+
+<div class="next noprint"><button type="button" data-go="backup">이전</button><button type="button" class="go" data-go="finish">예전 계정을 지웠어요 → 마무리</button></div>
+</div>
+
+<div class="panel" id="p-finish" hidden>
+<section class="card">
+  <div class="eyebrow">3단계</div>
+  <h2>남은 흔적 확인</h2>
+  <p class="sub">계정을 지워도 남는 곳입니다. 새 계정으로 로그인한 상태에서 확인해 주세요.</p>
+  <ul class="check" id="after">
+    <li><label><input type="checkbox" id="d1"><span>탐색기에서 <code>C:\Users</code> 를 열어 예전 계정 폴더가 사라졌는지 확인했다</span></label></li>
+    <li><label><input type="checkbox" id="d2"><span>인증서를 옮긴 뒤 <code>C:\GPKI</code> 폴더를 지웠다</span></label></li>
+    <li><label><input type="checkbox" id="d3"><span>D 드라이브와 C 드라이브 바로 아래에 내 자료가 없다</span></label></li>
+    <li><label><input type="checkbox" id="d4"><span>휴지통을 비웠다</span></label></li>
+    <li><label><input type="checkbox" id="d7"><span>복원 지점을 지웠다<small>남아 있으면 지운 파일이 탐색기의 [이전 버전]으로 되살아날 수 있습니다. 도우미 메뉴 4, 또는 제어판 → 시스템 → 시스템 보호 → 구성 → 삭제.</small></span></label></li>
+    <li><label><input type="checkbox" id="d5"><span>USB를 뽑았고, 모니터 주변에 암호를 적은 쪽지가 없다</span></label></li>
+    <li><label><input type="checkbox" id="d6"><span>새 계정 이름과 임시 암호를 정보 담당에게 알렸다<small>다음 선생님은 처음 로그인한 뒤 암호를 바꿔 주세요.</small></span></label></li>
+  </ul>
+</section>
+
+<p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">정리가 끝났습니다. 수고하셨습니다!</p>
+<div class="next noprint"><button type="button" data-go="account">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
+</div>
+
+<div class="panel" id="p-help" hidden>
+<style>
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;color:var(--sub);font-size:15px}
+.src{font-size:14px;color:var(--sub)}
+.src li{margin:6px 0}
+</style>
+<section class="card">
+  <h2>자주 묻는 것</h2>
+  <details><summary>공용 PC나 다른 분과 같이 쓰는 계정도 지우나요?</summary><p>아니요. 혼자 쓰던 담임 · 전담 PC의 내 계정만 해당합니다. 여럿이 쓰는 계정은 지우지 말고 내 파일과 브라우저 로그인만 정리해 주세요.</p></details>
+  <details><summary>이렇게 지우면 완전히 복구할 수 없게 되나요?</summary><p>일반 삭제이므로 다음 사용자가 평소처럼 쓰는 동안에는 보이지 않지만, 전문 복구 도구까지 막아 주지는 않습니다. PC를 폐기하거나 학교 밖으로 내보낼 때는 저장장치 완전삭제를 따로 하니 정보 담당에게 알려 주세요.</p></details>
+  <details><summary>이 방법으로도 정리되지 않는 것은 무엇인가요?</summary><p>내 계정 폴더 밖에 있는 것은 그대로 남습니다. 인증서 폴더, D 드라이브, C 드라이브 바로 아래 폴더, 공용 폴더, 복원 지점, 받은 파일 위치를 옮겨 둔 메신저 파일, 자료를 설치 폴더에 따로 두는 프로그램이 그렇습니다. 3단계 점검표가 이 부분을 확인하는 단계입니다.</p></details>
+  <details><summary>새 교실 PC에서는 무엇부터 하나요?</summary><p>앞 선생님이 만든 계정으로 로그인해 암호를 바꾸고, 인증서를 넣은 뒤 업무포털에 접속하면 필요한 보안 프로그램이 다시 설치됩니다. 메신저와 프린터 연결도 확인해 주세요.</p></details>
+  <details><summary>실수로 필요한 파일까지 지웠어요.</summary><p>더 쓰지 말고 바로 정보 담당에게 알려 주세요. 그 PC를 계속 쓸수록 되살리기 어려워집니다.</p></details>
+</section>
+
+<section class="card">
+  <h3>근거와 참고</h3>
+  <ul class="src">
+    <li>경상남도교육청 「개인정보 보호 교육자료(교직원용)」(2026) — PC 등 정보시스템을 교체 · 반납할 때 저장 자료가 유출되지 않도록 보안 조치, 처리 목적을 달성한 개인정보는 파기</li>
+    <li>경상남도교육청 「정보보안 교육」 자료(2026) — 행정전자서명 인증서는 휴대용 저장매체(일반용)에 보관 · 관리</li>
+    <li>경상남도교육청 「정보시스템 관리」 자료 — 폐기 · 양여 · 외부 반출 시 저장자료 완전삭제</li>
+    <li>계정을 새로 만들어 정리하는 방법은 인디스쿨 '내일의인간' 선생님의 글(2024.12.26.)을 참고했습니다. <a href="https://indischool.com/boards/square/37464055">원문 보기</a></li>
+  </ul>
+</section>
+
+<div class="next noprint"><button type="button" data-go="finish">이전</button></div>
+</div>
+
+</main>
+<script>
+(function(){
+  var KEY='pc-move-checklist-v1', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+  var boxes=[].slice.call(document.querySelectorAll('.check input'));
+  function paint(){
+    var b=[].slice.call(document.querySelectorAll('#backup input'));
+    var n=b.filter(function(x){return x.checked}).length;
+    document.getElementById('bar').style.width=(n/b.length*100)+'%';
+    document.getElementById('toAccount').disabled=n!==b.length;
+    document.getElementById('backupHint').hidden=n===b.length;
+    var a=[].slice.call(document.querySelectorAll('#after input'));
+    var m=a.filter(function(x){return x.checked}).length;
+    document.getElementById('doneMsg').hidden=m!==a.length;
+    document.querySelector('.tabs [data-go=backup]').classList.toggle('done',n===b.length);
+    document.querySelector('.tabs [data-go=finish]').classList.toggle('done',m===a.length);
+    document.getElementById('count').textContent=n===b.length?'모두 확인했습니다. 다음으로 넘어가세요.':b.length+'개 중 '+n+'개 확인';
+  }
+  boxes.forEach(function(x){
+    if(saved[x.id])x.checked=true;
+    x.addEventListener('change',function(){
+      saved[x.id]=x.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+      paint();
+    });
+  });
+  paint();
+  var btns=[].slice.call(document.querySelectorAll('.seg button[data-os]'));
+  function show(os){
+    btns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.os===os))});
+    document.getElementById('os11').hidden=os!=='11';
+    document.getElementById('os10').hidden=os!=='10';
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.os)})});
+  var mb=[].slice.call(document.querySelectorAll('.seg button[data-m]'));
+  mb.forEach(function(b){b.addEventListener('click',function(){
+    mb.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    document.getElementById('m1').hidden=b.dataset.m!=='1';
+    document.getElementById('m2').hidden=b.dataset.m!=='2';
+  })});
+  var names=['start','backup','account','finish','help'];
+  function go(name,keep){
+    if(names.indexOf(name)<0)name='start';
+    names.forEach(function(n){document.getElementById('p-'+n).hidden=n!==name});
+    [].slice.call(document.querySelectorAll('.tabs button')).forEach(function(t){
+      var on=t.dataset.go===name;t.setAttribute('aria-selected',String(on));
+      if(on&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});
+    });
+    if(!keep){window.scrollTo(0,0);try{history.replaceState(null,'','#'+name)}catch(e){try{location.hash=name}catch(e2){}}}
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-go]');if(t&&!t.disabled)go(t.dataset.go);
+  });
+  window.addEventListener('hashchange',function(){go(location.hash.slice(1),true)});
+  go(location.hash.slice(1)||'start',true);
+  if(/Windows NT 10/.test(navigator.userAgent)&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+    navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(function(v){
+      if(parseInt(v.platformVersion,10)<13)show('10');
+    }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
