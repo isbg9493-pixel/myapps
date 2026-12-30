@@ -55,9 +55,10 @@ a{color:var(--blue)}
 
 <nav class="tabs noprint" role="tablist" aria-label="단계">
   <button type="button" role="tab" data-go="start" aria-selected="true">시작</button>
-  <button type="button" role="tab" data-go="backup" aria-selected="false">1 자료 옮기기</button>
-  <button type="button" role="tab" data-go="account" aria-selected="false">2 계정 정리</button>
+  <button type="button" role="tab" data-go="backup" aria-selected="false">1 옮기기</button>
+  <button type="button" role="tab" data-go="account" aria-selected="false">2 계정</button>
   <button type="button" role="tab" data-go="finish" aria-selected="false">3 마무리</button>
+  <button type="button" role="tab" data-go="final" aria-selected="false">4 최종 점검</button>
   <button type="button" role="tab" data-go="help" aria-selected="false">도움말</button>
 </nav>
 
@@ -69,10 +70,10 @@ a{color:var(--blue)}
 </header>
 
 <style>
-.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .flow div{background:var(--bg);border-radius:12px;padding:12px 10px;font-size:14px;line-height:1.4}
 .flow b{display:block;font-size:12px;color:var(--blue);margin-bottom:2px}
-@media (max-width:520px){.flow{grid-template-columns:1fr}}
+@media (max-width:520px){.flow{grid-template-columns:1fr 1fr}}
 </style>
 <section class="card">
   <h3>전체 흐름</h3>
@@ -80,7 +81,8 @@ a{color:var(--blue)}
   <div class="flow">
     <div><b>1단계</b>필요한 자료 옮기기</div>
     <div><b>2단계</b>새 계정을 만들고, 그 계정으로 로그인해 예전 계정 지우기</div>
-    <div><b>3단계</b>남은 흔적 확인</div>
+    <div><b>3단계</b>남은 흔적 정리</div>
+    <div><b>4단계</b>다 지워졌는지 최종 점검</div>
   </div>
 </section>
 
@@ -204,6 +206,7 @@ a{color:var(--blue)}
     <li>로그아웃한 뒤 새 계정으로 로그인합니다.<small>첫 로그인은 몇 분 걸립니다. 바탕 화면에 [교실PC정리도우미] 폴더가 보입니다.</small></li>
     <li>도우미를 다시 실행해 <b class="k">3</b> 으로 예전 계정을 지웁니다.</li>
     <li><b class="k">4</b> 로 인증서 · 다른 드라이브 · 휴지통 · 복원 지점에 남은 것을 정리합니다.</li>
+    <li><b class="k">5</b> 로 다 정리됐는지 최종 점검을 합니다.<small>지우지 않고 확인만 합니다.</small></li>
   </ol>
 </section>
 
@@ -255,7 +258,7 @@ a{color:var(--blue)}
 <div class="panel" id="p-finish" hidden>
 <section class="card">
   <div class="eyebrow">3단계</div>
-  <h2>남은 흔적 확인</h2>
+  <h2>남은 흔적 정리</h2>
   <p class="sub">계정을 지워도 남는 곳입니다. 새 계정으로 로그인한 상태에서 확인해 주세요.</p>
   <ul class="check" id="after">
     <li><label><input type="checkbox" id="d1"><span>탐색기에서 <code>C:\Users</code> 를 열어 예전 계정 폴더가 사라졌는지 확인했다</span></label></li>
@@ -268,8 +271,25 @@ a{color:var(--blue)}
   </ul>
 </section>
 
-<p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">정리가 끝났습니다. 수고하셨습니다!</p>
-<div class="next noprint"><button type="button" data-go="account">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
+<div class="next noprint"><button type="button" data-go="account">이전</button><button type="button" class="go" data-go="final">다음: 최종 점검</button></div>
+</div>
+
+<div class="panel" id="p-final" hidden>
+<section class="card">
+  <div class="eyebrow">4단계</div>
+  <h2>최종 점검</h2>
+  <p class="sub">지웠다고 생각한 것이 정말 사라졌는지, 다음 선생님 눈으로 한 번 더 봅니다. PC를 <b>다시 시작</b>한 뒤 새 계정으로 로그인해서 확인해 주세요.</p>
+  <ul class="check" id="final">
+    <li><label><input type="checkbox" id="e1"><span>로그인 화면에 새 계정만 보인다<small>예전 계정 이름이 보이면 2단계로 돌아가 다시 지웁니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="e2"><span>도우미 <b class="k">5</b> 최종 점검에서 모두 [통과]가 나왔다<small>도우미를 쓰지 않았다면 탐색기에서 <code>C:\Users</code>, <code>C:\GPKI</code>, D 드라이브, 휴지통을 직접 열어 확인합니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="e3"><span>엣지와 크롬을 열어 보니 로그인된 계정, 방문 기록, 저장된 비밀번호가 없다</span></label></li>
+    <li><label><input type="checkbox" id="e4"><span>메신저와 카카오톡을 실행해 보니 자동 로그인이 되지 않고 예전 대화가 보이지 않는다<small>대화나 받은 파일이 그대로 보이면 정보 담당에게 알려 주세요.</small></span></label></li>
+    <li><label><input type="checkbox" id="e5"><span>탐색기 검색창에 내 이름과 <code>*.hwp</code> 를 넣어 C · D 드라이브를 찾아봐도 내 파일이 나오지 않는다</span></label></li>
+    <li><label><input type="checkbox" id="e6"><span>바탕 화면의 [교실PC정리도우미] 폴더를 지웠다</span></label></li>
+  </ul>
+</section>
+<p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">최종 점검까지 끝났습니다. 수고하셨습니다!</p>
+<div class="next noprint"><button type="button" data-go="finish">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
 </div>
 
 <div class="panel" id="p-help" hidden>
@@ -285,7 +305,7 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
   <h2>자주 묻는 것</h2>
   <details><summary>공용 PC나 다른 분과 같이 쓰는 계정도 지우나요?</summary><p>아니요. 혼자 쓰던 담임 · 전담 PC의 내 계정만 해당합니다. 여럿이 쓰는 계정은 지우지 말고 내 파일과 브라우저 로그인만 정리해 주세요.</p></details>
   <details><summary>이렇게 지우면 완전히 복구할 수 없게 되나요?</summary><p>일반 삭제이므로 다음 사용자가 평소처럼 쓰는 동안에는 보이지 않지만, 전문 복구 도구까지 막아 주지는 않습니다. PC를 폐기하거나 학교 밖으로 내보낼 때는 저장장치 완전삭제를 따로 하니 정보 담당에게 알려 주세요.</p></details>
-  <details><summary>이 방법으로도 정리되지 않는 것은 무엇인가요?</summary><p>내 계정 폴더 밖에 있는 것은 그대로 남습니다. 인증서 폴더, D 드라이브, C 드라이브 바로 아래 폴더, 공용 폴더, 복원 지점, 받은 파일 위치를 옮겨 둔 메신저 파일, 자료를 설치 폴더에 따로 두는 프로그램이 그렇습니다. 3단계 점검표가 이 부분을 확인하는 단계입니다.</p></details>
+  <details><summary>이 방법으로도 정리되지 않는 것은 무엇인가요?</summary><p>내 계정 폴더 밖에 있는 것은 그대로 남습니다. 인증서 폴더, D 드라이브, C 드라이브 바로 아래 폴더, 공용 폴더, 복원 지점, 받은 파일 위치를 옮겨 둔 메신저 파일, 자료를 설치 폴더에 따로 두는 프로그램이 그렇습니다. 3단계에서 정리하고 4단계 최종 점검에서 다시 확인합니다.</p></details>
   <details><summary>새 교실 PC에서는 무엇부터 하나요?</summary><p>앞 선생님이 만든 계정으로 로그인해 암호를 바꾸고, 인증서를 넣은 뒤 업무포털에 접속하면 필요한 보안 프로그램이 다시 설치됩니다. 메신저와 프린터 연결도 확인해 주세요.</p></details>
   <details><summary>실수로 필요한 파일까지 지웠어요.</summary><p>더 쓰지 말고 바로 정보 담당에게 알려 주세요. 그 PC를 계속 쓸수록 되살리기 어려워집니다.</p></details>
 </section>
@@ -300,7 +320,7 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
   </ul>
 </section>
 
-<div class="next noprint"><button type="button" data-go="finish">이전</button></div>
+<div class="next noprint"><button type="button" data-go="final">이전</button></div>
 </div>
 
 </main>
@@ -317,7 +337,10 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
     document.getElementById('backupHint').hidden=n===b.length;
     var a=[].slice.call(document.querySelectorAll('#after input'));
     var m=a.filter(function(x){return x.checked}).length;
-    document.getElementById('doneMsg').hidden=m!==a.length;
+    var f=[].slice.call(document.querySelectorAll('#final input'));
+    var k=f.filter(function(x){return x.checked}).length;
+    document.getElementById('doneMsg').hidden=k!==f.length;
+    document.querySelector('.tabs [data-go=final]').classList.toggle('done',k===f.length);
     document.querySelector('.tabs [data-go=backup]').classList.toggle('done',n===b.length);
     document.querySelector('.tabs [data-go=finish]').classList.toggle('done',m===a.length);
     document.getElementById('count').textContent=n===b.length?'모두 확인했습니다. 다음으로 넘어가세요.':b.length+'개 중 '+n+'개 확인';
@@ -344,7 +367,7 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
     document.getElementById('m1').hidden=b.dataset.m!=='1';
     document.getElementById('m2').hidden=b.dataset.m!=='2';
   })});
-  var names=['start','backup','account','finish','help'];
+  var names=['start','backup','account','finish','final','help'];
   function go(name,keep){
     if(names.indexOf(name)<0)name='start';
     names.forEach(function(n){document.getElementById('p-'+n).hidden=n!==name});

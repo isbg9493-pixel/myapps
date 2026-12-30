@@ -135,6 +135,14 @@ function Get-OrphanRecycleBins {
     return $found
 }
 
+function Get-RootExtras {
+    # C 드라이브 바로 아래에서 윈도우 기본 폴더가 아닌 것
+    $standard = @('Windows', 'Program Files', 'Program Files (x86)', 'ProgramData', 'Users', 'PerfLogs', 'GPKI',
+                  'Recovery', 'System Volume Information', 'Documents and Settings', 'Intel', 'AMD', 'NVIDIA',
+                  'Drivers', 'MSOCache', 'OneDriveTemp', 'inetpub', 'Windows.old', 'SWSetup', 'hp', 'Dell', 'Config.Msi')
+    return @(Get-ChildItem -LiteralPath ($env:SystemDrive + '\') -ErrorAction SilentlyContinue | Where-Object { $standard -notcontains $_.Name })
+}
+
 function Get-ShadowCount {
     # 복원 지점(섀도 복사본) 개수. 확인하지 못하면 -1
     try { return @(Get-CimInstance -ClassName Win32_ShadowCopy -ErrorAction Stop).Count } catch { return -1 }
@@ -159,10 +167,7 @@ function Show-Leftovers {
 
     Write-Host ''
     Write-Host ' ② C 드라이브 바로 아래에 직접 만든 폴더·파일' -ForegroundColor White
-    $standard = @('Windows', 'Program Files', 'Program Files (x86)', 'ProgramData', 'Users', 'PerfLogs', 'GPKI',
-                  'Recovery', 'System Volume Information', 'Documents and Settings', 'Intel', 'AMD', 'NVIDIA',
-                  'Drivers', 'MSOCache', 'OneDriveTemp', 'inetpub', 'Windows.old', 'SWSetup', 'hp', 'Dell', 'Config.Msi')
-    $rootItems = @(Get-ChildItem -LiteralPath ($env:SystemDrive + '\') -ErrorAction SilentlyContinue | Where-Object { $standard -notcontains $_.Name })
+    $rootItems = @(Get-RootExtras)
     if ($rootItems.Count -eq 0) {
         Write-Ok '눈에 띄는 폴더·파일이 없습니다.'
     } else {
@@ -421,7 +426,7 @@ function Invoke-DeleteAccount {
     }
 
     Write-Host ''
-    Write-Info '이어서 메뉴 4로 인증서·D 드라이브·휴지통에 남은 것을 확인해 주세요.'
+    Write-Info '이어서 메뉴 4로 남은 흔적을 정리하고, 메뉴 5로 최종 점검을 해 주세요.'
 }
 
 # ───────────────────────── 4. 남은 흔적 정리 ─────────────────────────
@@ -475,6 +480,94 @@ function Invoke-Cleanup {
     }
 }
 
+# ───────────────────────── 5. 최종 점검 ─────────────────────────
+function Invoke-FinalCheck {
+    Write-Head '5. 최종 점검 - 정말 다 정리됐는지 한 번 더 확인'
+    Write-Info '지우지는 않고 확인만 합니다. 드라이브가 크면 몇 분 걸릴 수 있습니다.'
+    Write-Host ''
+    $script:Problems = 0
+    function Pass($text) { Write-Host ('  [통과] ' + $text) -ForegroundColor Green }
+    function Fail($text) { $script:Problems++; Write-Host ('  [확인 필요] ' + $text) -ForegroundColor Yellow }
+
+    # ① 다른 계정
+    $all = @(Get-UserProfiles)
+    $others = @($all | Where-Object { ($_.SID -ne $script:MySid) -and ($_.SID -ne $script:ConsoleSid) -and ($_.Rid -ge 1000) })
+    if ($others.Count -eq 0) { Pass '지금 계정 말고 다른 사용자 계정이 없습니다.' }
+    else {
+        Fail ('다른 사용자 계정이 {0}개 남아 있습니다.' -f $others.Count)
+        foreach ($o in $others) { Write-Info ('       ' + $o.Name + '   ' + $o.Path) }
+    }
+
+    # ② C:\Users 아래 주인 없는 폴더
+    $usersRoot = Join-Path $env:SystemDrive 'Users'
+    $known = @($all | ForEach-Object { $_.Path }) + @($env:USERPROFILE, $env:PUBLIC)
+    $skip = @('Public', 'Default', 'Default User', 'All Users', 'defaultuser0', 'Administrator')
+    $orphans = @(Get-ChildItem -LiteralPath $usersRoot -Directory -ErrorAction SilentlyContinue | Where-Object { ($skip -notcontains $_.Name) -and ($known -notcontains $_.FullName) })
+    if ($orphans.Count -eq 0) { Pass '사용자 폴더(C:\Users)에 남은 예전 폴더가 없습니다.' }
+    else {
+        Fail ('사용자 폴더에 주인 없는 폴더가 {0}개 있습니다. 탐색기에서 직접 지워 주세요.' -f $orphans.Count)
+        foreach ($o in $orphans) { Write-Info ('       ' + $o.FullName) }
+    }
+
+    # ③ 인증서
+    $certs = @(Get-CertFolders)
+    if ($certs.Count -eq 0) { Pass '인증서 폴더가 없습니다.' }
+    else { Fail ('인증서 폴더가 남아 있습니다: ' + ($certs -join ', ')) }
+
+    # ④ 지운 계정의 휴지통
+    $bins = @(Get-OrphanRecycleBins)
+    if ($bins.Count -eq 0) { Pass '지운 계정의 휴지통이 없습니다.' }
+    else { Fail ('지운 계정의 휴지통이 {0}곳 남아 있습니다. (메뉴 4)' -f $bins.Count) }
+
+    # ⑤ 복원 지점
+    $shadow = Get-ShadowCount
+    if ($shadow -eq 0) { Pass '복원 지점이 없습니다.' }
+    elseif ($shadow -gt 0) { Fail ('복원 지점이 {0}개 남아 있습니다. (메뉴 4)' -f $shadow) }
+    else { Fail '복원 지점을 확인하지 못했습니다. 제어판 > 시스템 > 시스템 보호에서 직접 확인해 주세요.' }
+
+    # ⑥ 계정 밖에 남은 문서·사진 파일
+    Write-Host ''
+    Write-Info '계정 폴더 밖에 남은 문서·사진 파일을 찾고 있습니다…'
+    $exts = @('.hwp', '.hwpx', '.xls', '.xlsx', '.xlsm', '.csv', '.doc', '.docx', '.ppt', '.pptx', '.pdf', '.txt',
+              '.jpg', '.jpeg', '.png', '.heic', '.mp4', '.mov', '.zip', '.egg', '.alz', '.pfx', '.p12')
+    $places = @()
+    foreach ($r in (Get-RootExtras)) { $places += $r.FullName }
+    foreach ($sub in @('Desktop', 'Documents', 'Downloads', 'Pictures', 'Videos')) {
+        $pp = Join-Path $env:PUBLIC $sub
+        if (Test-Path -LiteralPath $pp) { $places += $pp }
+    }
+    foreach ($d in (Get-OtherDrives)) { $places += ($d.DeviceID + '\') }
+    $toolCopy = Join-Path (Join-Path $env:PUBLIC 'Desktop') '교실PC정리도우미'
+    $found = @()
+    foreach ($pl in $places) {
+        if (Test-Path -LiteralPath $pl -PathType Leaf) {
+            $item = Get-Item -LiteralPath $pl -ErrorAction SilentlyContinue
+            if ($item -and ($exts -contains $item.Extension.ToLower())) { $found += $item }
+            continue
+        }
+        $found += @(Get-ChildItem -LiteralPath $pl -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
+            ($exts -contains $_.Extension.ToLower()) -and (-not $_.FullName.StartsWith($toolCopy, [StringComparison]::OrdinalIgnoreCase))
+        })
+    }
+    if ($found.Count -eq 0) { Pass '계정 폴더 밖에서 문서·사진 파일을 찾지 못했습니다.' }
+    else {
+        Fail ('계정 폴더 밖에 문서·사진 파일이 {0}개 있습니다. 내 자료인지 확인해 주세요.' -f $found.Count)
+        $found | Select-Object -First 20 | ForEach-Object { Write-Info ('       ' + $_.FullName) }
+        if ($found.Count -gt 20) { Write-Info ('       … 외 {0}개' -f ($found.Count - 20)) }
+        Write-Info '       학교 공용 자료나 프로그램 파일일 수도 있습니다. 내 것만 지우면 됩니다.'
+    }
+
+    Write-Host ''
+    Write-Rule
+    if ($script:Problems -eq 0) {
+        Write-Host '  모두 통과했습니다. 이 PC는 넘겨도 됩니다.' -ForegroundColor Green
+    } else {
+        Write-Host ('  확인이 필요한 항목이 {0}건 있습니다. 정리한 뒤 이 점검을 다시 돌려 주세요.' -f $script:Problems) -ForegroundColor Yellow
+    }
+    Write-Info '이 점검이 못 보는 것: 브라우저·메신저·카카오톡에 로그인 정보가 남았는지는'
+    Write-Info '직접 한 번씩 열어서 확인해 주세요.'
+}
+
 # ───────────────────────── 메뉴 ─────────────────────────
 function Show-Menu {
     Clear-Host
@@ -495,6 +588,7 @@ function Show-Menu {
     Write-Host '  새 계정으로 로그인한 뒤' -ForegroundColor White
     Write-Info '  3. 예전 계정 지우기 - 계정과 자료를 통째로 삭제'
     Write-Info '  4. 남은 흔적 정리 - 인증서, 다른 드라이브, 휴지통, 복원 지점'
+    Write-Info '  5. 최종 점검 - 다 정리됐는지 한 번 더 확인 (지우지 않음)'
     Write-Host ''
     Write-Info '  0. 끝내기'
     Write-Rule
@@ -509,6 +603,7 @@ while ($true) {
             '2' { Invoke-CreateAccount; Wait-Enter }
             '3' { Invoke-DeleteAccount; Wait-Enter }
             '4' { Invoke-Cleanup; Wait-Enter }
+            '5' { Invoke-FinalCheck; Wait-Enter }
             '0' { exit }
             default { }
         }
