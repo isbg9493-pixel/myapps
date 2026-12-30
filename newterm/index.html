@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새 학기 PC 설정 — IP 주소와 컴퓨터 이름 맞추기</title>
+<meta name="claude:search" content="새 학기에 교실이 바뀐 교사가 업무용 윈도우 PC의 IP 주소와 컴퓨터 이름을 정보 담당이 지정한 값으로 바꾸는 방법을 안내하는 페이지. 변경 프로그램을 내려받아 쓰거나 설정에서 직접 바꾸는 순서를 따라 하고, 바꾼 뒤 확인할 것을 누르며 점검한다. 밝고 차분한 카드형 안내문이며 휴대폰에서도 볼 수 있고 인쇄할 수 있다.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;
+  --blue:#0066cc;--blue-soft:#eaf2fd;--red:#c9302c;--red-soft:#fdf0ef;--green:#1f8a4c;--green-soft:#eaf6ef;--amber:#8a5a00;--amber-soft:#fdf5e3;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#2c2c2e;
+  --blue:#4da3ff;--blue-soft:#10263d;--red:#ff6961;--red-soft:#33171a;--green:#4cd47e;--green-soft:#12301f;--amber:#ffc55c;--amber-soft:#33280f;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:0 18px 80px}
+header{padding-top:14px}
+h1{font:400 34px/1.2 "Jua","Pretendard",sans-serif;margin:8px 0 10px}
+h2{font:400 25px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--sub)}
+.card{background:var(--card);border-radius:var(--r);padding:22px;margin:16px 0}
+.eyebrow{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.04em}
+ul,ol{margin:0;padding-left:1.25em}
+li{margin:5px 0}
+b.k{background:var(--blue-soft);color:var(--blue);padding:1px 7px;border-radius:6px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+code{overflow-wrap:anywhere;font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:2px 6px;border-radius:6px}
+a{color:var(--blue)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding:10px 18px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;border:0;background:var(--card);color:var(--sub);font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--text);color:var(--bg)}
+.tabs button.done::after{content:" ✓";color:var(--green)}
+.tabs button[aria-selected=true].done::after{color:inherit}
+.next{display:flex;gap:10px;margin:18px 0 0}
+.next button{border:0;font:inherit;font-weight:700;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:50px;background:var(--card);color:var(--text)}
+.next button.go{flex:1;background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.next button.go{color:#000}}
+.next button:disabled{background:var(--line);color:var(--sub);cursor:default}
+.hint{font-size:14px;color:var(--sub);margin:8px 2px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){.tabs{gap:4px;padding-left:10px;padding-right:10px;margin:0 -18px}.tabs button{font-size:13.5px;padding:9px 10px}body{font-size:16px}h1{font-size:28px}h2{font-size:22px}.card{padding:18px}}
+@media print{.panel[hidden],#n1,#n2{display:block!important}body{background:#fff;font-size:12pt}.card{border:1px solid #ccc;break-inside:avoid;margin:10px 0;padding:14px}.noprint{display:none!important}main{padding:0;max-width:none}}
+</style>
+<style>
+.check{list-style:none;padding:0;margin:12px 0 0}
+.check li{margin:0;border-top:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;cursor:pointer;min-height:44px}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:2px 0 0;border:2px solid var(--sub);border-radius:50%;transition:.15s}
+.check input:checked{background:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.check input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.check input:checked+span{color:var(--sub)}
+.check small{display:block;color:var(--sub);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.stop{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:600;margin-top:14px}
+
+.seg{display:inline-flex;background:var(--bg);border-radius:11px;padding:3px;margin:8px 0 4px}
+.seg button{border:0;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.steps{list-style:none;padding:0;counter-reset:s;margin:12px 0 0}
+.steps>li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:15px;display:grid;place-items:center}
+.steps small{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.note{background:var(--amber-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+.note b{color:var(--amber)}
+.btn{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:12px;margin:6px 0 2px}
+.btn-url{font-size:14px;color:var(--sub);margin:4px 0 0;overflow-wrap:anywhere}
+.os[hidden]{display:none}
+.os-title{display:none}
+@media print{.os-title{display:block;margin-top:14px}}
+
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;color:var(--sub);font-size:15px}
+.src{font-size:14px;color:var(--sub)}
+.src li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="tabs noprint" role="tablist" aria-label="단계">
+  <button type="button" role="tab" data-go="start" aria-selected="true">시작</button>
+  <button type="button" role="tab" data-go="change" aria-selected="false">1 바꾸기</button>
+  <button type="button" role="tab" data-go="check" aria-selected="false">2 확인</button>
+  <button type="button" role="tab" data-go="help" aria-selected="false">도움말</button>
+</nav>
+
+<div class="panel" id="p-start">
+<header>
+  <div class="eyebrow">새 학기 정보화기기 현행화</div>
+  <h1>새 교실 PC,<br>IP 주소와 컴퓨터 이름 맞추기</h1>
+  <p class="sub">교실이 바뀌면 PC의 IP 주소와 컴퓨터 이름도 새 교실에 맞게 바꿉니다. <b>정보 담당에게 받은 값을 그대로 넣는 작업</b>이고 5분쯤 걸립니다.</p>
+</header>
+
+<section class="card">
+  <h3>준비물</h3>
+  <ul>
+    <li>정보 담당에게 받은 내 교실의 <b>컴퓨터 이름</b>과 <b>IP 주소</b></li>
+    <li>서브넷 마스크 · 게이트웨이 · DNS 서버 값 <span class="sub">(지금 값과 같으면 다시 넣지 않아도 됩니다)</span></li>
+    <li>열어 둔 문서는 모두 저장 <span class="sub">(컴퓨터 이름은 PC를 다시 시작해야 바뀝니다)</span></li>
+  </ul>
+  <div class="note"><b>받은 값만 넣어 주세요</b> 다른 PC와 같은 IP 주소를 넣으면 두 PC 모두 인터넷이 끊깁니다. 숫자가 헷갈리면 넣기 전에 정보 담당에게 물어봐 주세요.</div>
+</section>
+
+
+<div class="next noprint"><button type="button" class="go" data-go="change">다음: 바꾸기</button></div>
+</div>
+
+<div class="panel" id="p-change" hidden>
+<div class="seg noprint" role="group" aria-label="방법 고르기">
+  <button type="button" data-n="1" aria-pressed="true">변경 프로그램으로</button>
+  <button type="button" data-n="2" aria-pressed="false">설정에서 직접</button>
+</div>
+<section class="card" id="n1" style="margin-top:8px">
+  <div class="eyebrow">1단계 · 방법 ①</div>
+  <h2>변경 프로그램으로 하기</h2>
+  <p class="sub"><b>IP컴퓨터명변경</b> 압축 파일을 내려받아 쓰는 방법입니다. 지금 설정을 먼저 보여 주고, 바꿀 내용을 확인받은 뒤에만 바꿉니다.</p>
+  <a class="btn" href="https://isbg9493-pixel.github.io/myapps/newterm/IP컴퓨터명변경.zip" target="_blank" rel="noopener">변경 프로그램 내려받기</a>
+  <p class="btn-url">폰으로 보고 계시면, 바꿀 PC에서 이 주소를 열어 내려받으세요: https://isbg9493-pixel.github.io/myapps/newterm/</p>
+  <ol class="steps">
+    <li>내려받은 파일의 압축을 풀고 <b class="k">IP컴퓨터명변경.bat</b> 을 두 번 누릅니다.<small>관리자 권한 확인 창이 뜨면 [예]를 누릅니다. 보안 경고가 뜨면 [추가 정보] → [실행]입니다.</small></li>
+    <li>화면에 나온 <b class="k">지금 설정</b> 을 확인합니다.<small>정보 담당이 [지정목록.csv] 파일을 함께 주었다면 같은 폴더에 넣고 실행하세요. 목록에서 내 교실 번호만 고르면 됩니다.</small></li>
+    <li>받은 <b class="k">컴퓨터 이름</b> 과 <b class="k">IP 주소</b> 를 넣습니다.<small>바꾸지 않을 항목은 엔터만 누릅니다. 서브넷 마스크 · 게이트웨이 · DNS 서버는 지금 값을 그대로 씁니다. 지금 값이 없을 때만 따로 묻습니다.</small></li>
+    <li><b class="k">이렇게 바꿉니다</b> 화면에서 받은 값과 같은지 본 뒤 <b class="k">y</b> 를 누릅니다.</li>
+    <li>컴퓨터 이름을 바꿨다면 PC를 다시 시작합니다.<small>프로그램이 다시 시작할지 물어봅니다. IP 주소는 바로 바뀝니다.</small></li>
+  </ol>
+  <div class="note"><b>[주의]가 나오면</b> "이미 쓰고 있는 기기가 있습니다"나 "같은 대역이 아닙니다"는 숫자를 잘못 넣었을 때 나오는 안내입니다. n 을 누르고 받은 값을 다시 확인해 주세요.</div>
+</section>
+
+<section class="card" id="n2" style="margin-top:8px" hidden>
+  <div class="eyebrow">1단계 · 방법 ②</div>
+  <h2>설정에서 직접 하기</h2>
+  <p class="sub">프로그램이 실행되지 않을 때 쓰는 방법입니다. 윈도우 10과 11에서 똑같이 할 수 있습니다.</p>
+  <h3 style="margin-top:14px">IP 주소 바꾸기</h3>
+  <ol class="steps">
+    <li>키보드의 <b class="k">윈도우 키 + R</b> 을 누르고 <code>ncpa.cpl</code> 을 넣은 뒤 엔터를 누릅니다.</li>
+    <li><b class="k">이더넷</b> 을 마우스 오른쪽 단추로 눌러 <b class="k">속성</b> 을 엽니다.</li>
+    <li><b class="k">인터넷 프로토콜 버전 4(TCP/IPv4)</b> 를 고르고 <b class="k">속성</b> 을 누릅니다.<small>체크는 그대로 두고 글자를 눌러 고릅니다. 버전 6이 아니라 4입니다.</small></li>
+    <li><b class="k">다음 IP 주소 사용</b> 을 고르고 IP 주소 · 서브넷 마스크 · 기본 게이트웨이를 넣습니다.<small>이미 값이 있으면 IP 주소 칸만 받은 값으로 고칩니다.</small></li>
+    <li><b class="k">다음 DNS 서버 주소 사용</b> 에 기본 설정 DNS 서버와 보조 DNS 서버를 넣습니다.<small>이미 값이 있으면 그대로 둡니다.</small></li>
+    <li>[확인] → [닫기]를 누릅니다.</li>
+  </ol>
+  <h3 style="margin-top:18px">컴퓨터 이름 바꾸기</h3>
+  <ol class="steps">
+    <li><b class="k">윈도우 키 + R</b> 을 누르고 <code>sysdm.cpl</code> 을 넣은 뒤 엔터를 누릅니다.</li>
+    <li><b class="k">컴퓨터 이름</b> 탭에서 <b class="k">변경</b> 을 누릅니다.</li>
+    <li>컴퓨터 이름 칸에 받은 이름을 넣고 [확인]을 누릅니다.<small>아래의 작업 그룹은 건드리지 않습니다.</small></li>
+    <li>안내에 따라 PC를 다시 시작합니다.</li>
+  </ol>
+</section>
+
+
+<div class="next noprint"><button type="button" data-go="start">이전</button><button type="button" class="go" data-go="check">바꿨어요 → 확인</button></div>
+</div>
+
+<div class="panel" id="p-check" hidden>
+<section class="card">
+  <div class="eyebrow">2단계</div>
+  <h2>바꾼 뒤 확인</h2>
+  <p class="sub">PC를 다시 시작한 뒤 하나씩 누르며 확인해 주세요.</p>
+  <ul class="check" id="after">
+    <li><label><input type="checkbox" id="g1"><span>PC를 다시 시작한 뒤 인터넷과 업무포털이 열린다</span></label></li>
+    <li><label><input type="checkbox" id="g2"><span>메신저에 로그인되고 프린터로 인쇄가 된다<small>프린터가 안 되면 프린터를 다시 연결해야 할 수 있습니다.</small></span></label></li>
+    <li><label><input type="checkbox" id="g3"><span>바꾼 컴퓨터 이름 · IP 주소 · MAC 주소를 정보 담당에게 알렸다<small>프로그램을 썼다면 같은 폴더에 생긴 [변경결과] 파일에 적혀 있습니다.</small></span></label></li>
+  </ul>
+</section>
+
+
+<p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">확인까지 끝났습니다. 수고하셨습니다!</p>
+<div class="next noprint"><button type="button" data-go="change">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
+</div>
+
+<div class="panel" id="p-help" hidden>
+<section class="card">
+  <h2>자주 묻는 것</h2>
+  <details><summary>IP 주소를 바꿨는데 인터넷이 안 돼요.</summary><p>랜선이 꽂혀 있는지, 넣은 숫자가 받은 값과 같은지 먼저 확인해 주세요. 화면 오른쪽 아래에 "IP 주소 충돌" 알림이 뜨면 같은 주소를 쓰는 기기가 있는 것입니다. 값이 맞는데도 안 되면 정보 담당에게 알려 주세요.</p></details>
+  <details><summary>컴퓨터 이름에는 어떤 글자를 쓸 수 있나요?</summary><p>한글, 영문, 숫자, 붙임표(-)를 쓸 수 있고 띄어쓰기와 밑줄(_)은 쓸 수 없습니다. 길이는 영문 · 숫자 15자, 한글 7자까지입니다. 받은 이름을 그대로 넣어 주세요.</p></details>
+  <details><summary>서브넷 마스크 · 게이트웨이 · DNS 서버는 무엇을 넣나요?</summary><p>이미 값이 들어 있으면 그대로 둡니다. 비어 있을 때만 정보 담당에게 받은 값을 넣어 주세요.</p></details>
+  <details><summary>프로그램을 쓰고 난 뒤 폴더는 어떻게 하나요?</summary><p>정보 담당에게 결과를 알린 뒤에는 내려받은 압축 파일과 폴더를 지워도 됩니다.</p></details>
+  <details><summary>교실을 옮기기 전, 예전 PC는 어떻게 정리하나요?</summary><p>학년말에 하는 개인정보 정리는 따로 안내합니다. <a href="https://isbg9493-pixel.github.io/myapps/pcmove/">교실 이사 PC 정리 보기</a></p></details>
+</section>
+<div class="next noprint"><button type="button" data-go="check">이전</button></div>
+</div>
+
+</main>
+<script>
+(function(){
+  var KEY='newterm-checklist-v1', saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+  var boxes=[].slice.call(document.querySelectorAll('.check input'));
+  function paint(){
+    var all=boxes.every(function(x){return x.checked});
+    document.getElementById('doneMsg').hidden=!all;
+    document.querySelector('.tabs [data-go=check]').classList.toggle('done',all);
+  }
+  boxes.forEach(function(x){
+    if(saved[x.id])x.checked=true;
+    x.addEventListener('change',function(){
+      saved[x.id]=x.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+      paint();
+    });
+  });
+  paint();
+  var nb=[].slice.call(document.querySelectorAll('.seg button[data-n]'));
+  nb.forEach(function(b){b.addEventListener('click',function(){
+    nb.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    document.getElementById('n1').hidden=b.dataset.n!=='1';
+    document.getElementById('n2').hidden=b.dataset.n!=='2';
+  })});
+  var names=['start','change','check','help'];
+  function go(name,keep){
+    if(names.indexOf(name)<0)name='start';
+    names.forEach(function(n){document.getElementById('p-'+n).hidden=n!==name});
+    [].slice.call(document.querySelectorAll('.tabs button')).forEach(function(t){
+      var on=t.dataset.go===name;t.setAttribute('aria-selected',String(on));
+      if(on&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});
+    });
+    if(!keep){window.scrollTo(0,0);try{history.replaceState(null,'','#'+name)}catch(e){try{location.hash=name}catch(e2){}}}
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-go]');if(t&&!t.disabled)go(t.dataset.go);
+  });
+  window.addEventListener('hashchange',function(){go(location.hash.slice(1),true)});
+  go(location.hash.slice(1)||'start',true);
+})();
+</script>
+</body>
+</html>
