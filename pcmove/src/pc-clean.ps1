@@ -568,6 +568,27 @@ function Invoke-FinalCheck {
     Write-Info '직접 한 번씩 열어서 확인해 주세요.'
 }
 
+# ───────────────────────── 자료 고르기 (폴더 정리) ─────────────────────────
+# file-organize.ps1 을 따로 띄운다. 파일을 지우지 않고, 고른 폴더 안에서 옮기기만 한다.
+function Invoke-Organize($mode) {
+    if ($mode -eq 'undo') { Write-Head '자료 고르기 되돌리기' } else { Write-Head '자료 고르기 - 폴더를 골라 용도별로 나누기' }
+    $ps1 = Join-Path $PSScriptRoot 'file-organize.ps1'
+    if (-not (Test-Path -LiteralPath $ps1)) {
+        Write-Bad 'file-organize.ps1 파일을 찾지 못했습니다. 압축을 푼 폴더에 함께 두고 다시 실행해 주세요.'
+        return
+    }
+    if ($mode -ne 'undo') {
+        Write-Info '폴더 하나를 고르면 그 안의 파일을 이름을 보고 용도별 폴더로 나눕니다.'
+        Write-Info '캡처·임시 파일, 내용이 똑같은 파일은 [삭제대기] 폴더에 모읍니다.'
+        Write-Info '지우는 것은 없고, 옮기기 전에 계획을 먼저 보여 줍니다. 메뉴 7 로 되돌릴 수 있습니다.'
+        if ($script:Mismatch) { Write-Warn ('폴더 고르는 창은 실행 계정 기준으로 열립니다. C:\Users\' + $script:ConsoleName + ' 아래에서 내 폴더를 찾아 주세요.') }
+        Write-Host ''
+        Write-Info '폴더 고르는 창이 다른 창 뒤에 숨어 있을 수 있습니다. 작업 표시줄을 확인해 주세요.'
+    }
+    $exe = Join-Path $PSHOME 'powershell.exe'
+    & $exe -NoProfile -STA -ExecutionPolicy Bypass -File $ps1 -Mode $mode
+}
+
 # ───────────────────────── 메뉴 ─────────────────────────
 function Show-Menu {
     Clear-Host
@@ -585,6 +606,8 @@ function Show-Menu {
     Write-Host '  예전(내) 계정에서' -ForegroundColor White
     Write-Info '  1. 떠나기 전 점검 - 사라질 자료와 남는 자료 보기'
     Write-Info '  2. 새 계정 만들기 - 다음 선생님이 쓸 계정'
+    Write-Info '  6. 자료 고르기 - 폴더를 골라 용도별로 나누고 삭제대기 모으기 (지우지 않음)'
+    Write-Info '  7. 자료 고르기 되돌리기 - 6 으로 옮긴 파일을 원래 자리로'
     Write-Host '  새 계정으로 로그인한 뒤' -ForegroundColor White
     Write-Info '  3. 예전 계정 지우기 - 계정과 자료를 통째로 삭제'
     Write-Info '  4. 남은 흔적 정리 - 인증서, 다른 드라이브, 휴지통, 복원 지점'
@@ -604,6 +627,8 @@ while ($true) {
             '3' { Invoke-DeleteAccount; Wait-Enter }
             '4' { Invoke-Cleanup; Wait-Enter }
             '5' { Invoke-FinalCheck; Wait-Enter }
+            '6' { Invoke-Organize 'run'; Wait-Enter }
+            '7' { Invoke-Organize 'undo'; Wait-Enter }
             '0' { exit }
             default { }
         }
