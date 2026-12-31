@@ -45,21 +45,40 @@ function Pick-Folder {
         return $p.Trim().Trim('"')
     }
 }
+function Norm-Folder {   # 드라이브 전체(D:\)는 끝의 \ 를 남기고, 폴더는 뗀다
+    param([string]$f)
+    $full = [IO.Path]::GetFullPath($f)
+    $rootOf = [IO.Path]::GetPathRoot($full)
+    if ($rootOf -and ($full.TrimEnd('\','/') -eq $rootOf.TrimEnd('\','/'))) { return $rootOf }
+    return $full.TrimEnd('\','/')
+}
 function Check-Folder {
     param([string]$f)
     if (-not $f) { Write-Host '폴더를 고르지 않아 그만둡니다.'; return $false }
     if (-not (Test-Path -LiteralPath $f -PathType Container)) { Write-Host "폴더를 찾지 못했습니다: $f" -ForegroundColor Red; return $false }
-    $full = [IO.Path]::GetFullPath($f).TrimEnd('\','/')
+    $full = Norm-Folder $f
+    $trim = $full.TrimEnd('\','/')
+    $rootOf = [IO.Path]::GetPathRoot($full)
+    $isRoot = ($rootOf -and ($trim -eq $rootOf.TrimEnd('\','/')))
+    if ($isRoot) {
+        # 드라이브 전체: 윈도우가 깔린 드라이브(C:)만 막는다. D: 같은 자료 드라이브는 된다.
+        $sys = ''; if ($env:SystemDrive) { $sys = $env:SystemDrive.TrimEnd('\','/') }
+        if (-not $sys -or $trim -ieq $sys) {
+            Write-Host "윈도우가 깔린 드라이브($f)는 통째로 정리할 수 없습니다. 윈도우·프로그램 파일이 함께 있어서입니다." -ForegroundColor Red
+            Write-Host "바탕 화면, 문서, 다운로드처럼 폴더를 여러 개 골라 주세요. (D: 같은 자료 드라이브는 통째로 고를 수 있습니다)"
+            return $false
+        }
+        return $true
+    }
     $bad = @($env:SystemRoot, $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, $env:USERPROFILE, $env:APPDATA, $env:LOCALAPPDATA) | Where-Object { $_ }
-    $isRoot = ($full.Length -le 2) -or ([IO.Path]::GetPathRoot($full + [IO.Path]::DirectorySeparatorChar).TrimEnd('\','/') -eq $full)
     $inSys = $false
     foreach ($b in $bad) {
         $bb = $b.TrimEnd('\','/')
-        if ($full -eq $bb) { $inSys = $true }
-        if ($bb -ne $env:USERPROFILE -and $full.StartsWith($bb + '\', [StringComparison]::OrdinalIgnoreCase)) { $inSys = $true }
+        if ($trim -ieq $bb) { $inSys = $true }
+        if ($bb -ne $env:USERPROFILE -and $trim.StartsWith($bb + '\', [StringComparison]::OrdinalIgnoreCase)) { $inSys = $true }
     }
-    if ($isRoot -or $inSys) {
-        Write-Host "이 폴더는 정리할 수 없습니다 (드라이브 전체, 윈도우·프로그램 폴더, 사용자 폴더 자체): $f" -ForegroundColor Red
+    if ($inSys) {
+        Write-Host "이 폴더는 정리할 수 없습니다 (윈도우·프로그램 폴더, 사용자 폴더 자체): $f" -ForegroundColor Red
         return $false
     }
     return $true
@@ -128,7 +147,7 @@ function Build-Plan {
             if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
             if ($n -match '^\d{4} 정리$|^전체 정리$|^삭제대기$') { continue }
             # 프로그램 폴더(exe·dll 이 바로 들어 있음)와 이름으로 판단 안 되는 폴더는 그대로 둔다
-            if (Get-ChildItem -LiteralPath $it.FullName -Force -File | Where-Object { $_.Name -match '\.(exe|dll)$' } | Select-Object -First 1) { continue }
+            if (Get-ChildItem -LiteralPath $it.FullName -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '\.(exe|dll)$' } | Select-Object -First 1) { continue }
             $c = Classify $n
             if ($c -eq $C99 -or $c -eq $C10 -or $c -eq $C11) { continue }
             Add-Plan $it.FullName (JP $Root $c) 'dir' '폴더(이름 규칙)'
@@ -193,29 +212,22 @@ function Write-Log {
     Add-Content -LiteralPath $LogPath -Value $line -Encoding UTF8
 }
 function Set-Paths {
-    $script:Folder  = [IO.Path]::GetFullPath($Folder).TrimEnd('\','/')
+    $script:Folder  = Norm-Folder $Folder
     $script:Trash   = JP $Folder '삭제대기'
     $script:LogPath = JP $Folder '정리_기록.csv'
     $script:Preview = JP $Folder '정리계획_미리보기.csv'
 }
-function Do-Run {
-    if (-not $Folder) { $script:Folder = Pick-Folder '정리할 폴더를 고르세요' }
-    if (-not (Check-Folder $Folder)) { return }
+function Run-One {
+    param([string]$f)
+    $script:Folder = $f
     Set-Paths
-    Write-Host "정리할 폴더: $Folder" -ForegroundColor Cyan
+    $Plan.Clear()
+    Write-Host ""
+    Write-Host "정리할 곳: $Folder" -ForegroundColor Cyan
     if (Exists $LogPath) {
         Write-Host "이 폴더는 이미 정리한 기록이 있습니다: $LogPath" -ForegroundColor Yellow
         Write-Host "다시 정리하려면 먼저 메뉴 7(되돌리기)을 하거나 그 기록 파일의 이름을 바꿔 주세요."
         return
-    }
-    if ($Year -lt 0) {
-        $ty = (Get-Date).Year
-        $a = Read-Host "몇 년도 파일을 정리할까요? (엔터 = 연도 상관없이 전부, 예: $ty)"
-        if ($a -match '^\s*$') { $script:Year = 0 } elseif ($a -match '^\s*(\d{1,4})\s*$') { $script:Year = [int]$Matches[1] } else { Write-Host '숫자가 아니라서 그만둡니다.'; return }
-    }
-    if (-not $SubDirs) {
-        $a = Read-Host "하위 폴더도 이름을 보고 통째로 옮길까요? (Y = 옮김 / 엔터 = 낱개 파일만)"
-        if ($a -match '^[Yy]') { $script:SubDirs = 'Y' } else { $script:SubDirs = 'N' }
     }
     if ($Year -gt 0) { $script:Root = JP $Folder ("{0} 정리" -f $Year) } else { $script:Root = JP $Folder '전체 정리' }
 
@@ -244,7 +256,8 @@ function Do-Run {
         if ($ans -notmatch '^[Yy]') { Write-Host "취소했습니다. 아무것도 옮기지 않았습니다."; return }
     }
     Set-Content -LiteralPath $LogPath -Value '"Src","Dst"' -Encoding UTF8
-    try { Set-Content -LiteralPath $LastFile -Value $Folder -Encoding UTF8 } catch { }
+    $script:Done += $Folder
+    try { Set-Content -LiteralPath $LastFile -Value $script:Done -Encoding UTF8 } catch { }
     $ok = 0; $fail = 0
     foreach ($p in $Plan) {
         try {
@@ -260,8 +273,44 @@ function Do-Run {
         }
     }
     Write-Host ""
-    Write-Host ("끝났습니다. 옮김 {0} 개, 실패 {1} 개" -f $ok, $fail) -ForegroundColor Green
-    Write-Host "되돌리려면 도우미 메뉴 7 을 누르세요. 파일은 지우지 않았습니다."
+    Write-Host ("옮김 {0} 개, 실패 {1} 개" -f $ok, $fail) -ForegroundColor Green
+}
+function Do-Run {
+    # 정리할 곳을 여러 개 고를 수 있다. (-Folder 로 줄 때는 | 로 나눈다)
+    $list = New-Object System.Collections.ArrayList
+    if ($Folder) {
+        foreach ($f in ($Folder -split '\|')) { if ($f.Trim()) { if (Check-Folder $f.Trim()) { [void]$list.Add((Norm-Folder $f.Trim())) } } }
+    } else {
+        while ($true) {
+            $title = '정리할 폴더를 고르세요 (D: 같은 자료 드라이브는 통째로 고를 수 있습니다)'
+            if ($list.Count -gt 0) { $title = '더 정리할 폴더를 고르세요' }
+            $f = Pick-Folder $title
+            if (-not $f) { if ($list.Count -eq 0) { Write-Host '폴더를 고르지 않아 그만둡니다.'; return }; break }
+            if (Check-Folder $f) {
+                $n = Norm-Folder $f
+                if ($list -contains $n) { Write-Host "이미 고른 곳입니다: $n" } else { [void]$list.Add($n) }
+            }
+            Write-Host ""
+            Write-Host "지금까지 고른 곳:" -ForegroundColor Cyan
+            foreach ($x in $list) { Write-Host "  - $x" }
+            $a = Read-Host "더 고를까요? (Y = 더 고르기 / 엔터 = 이대로 시작)"
+            if ($a -notmatch '^[Yy]') { break }
+        }
+    }
+    if ($list.Count -eq 0) { return }
+    if ($Year -lt 0) {
+        $ty = (Get-Date).Year
+        $a = Read-Host "몇 년도 파일을 정리할까요? (엔터 = 연도 상관없이 전부, 예: $ty)"
+        if ($a -match '^\s*$') { $script:Year = 0 } elseif ($a -match '^\s*(\d{1,4})\s*$') { $script:Year = [int]$Matches[1] } else { Write-Host '숫자가 아니라서 그만둡니다.'; return }
+    }
+    if (-not $SubDirs) {
+        $a = Read-Host "하위 폴더도 이름을 보고 통째로 옮길까요? (Y = 옮김 / 엔터 = 낱개 파일만)"
+        if ($a -match '^[Yy]') { $script:SubDirs = 'Y' } else { $script:SubDirs = 'N' }
+    }
+    $script:Done = @()
+    foreach ($f in $list) { Run-One $f }
+    Write-Host ""
+    Write-Host "끝났습니다. 되돌리려면 도우미 메뉴 7 을 누르세요. 파일은 지우지 않았습니다." -ForegroundColor Green
     Write-Host "이름만 보고 나눈 것이니, 옮겨 갈 폴더는 한 번 열어 보고 가져가 주세요."
 }
 function Remove-EmptyTree {
@@ -270,24 +319,14 @@ function Remove-EmptyTree {
     foreach ($s in (Get-ChildItem -LiteralPath $dir -Directory -Force)) { Remove-EmptyTree $s.FullName }
     if (-not (Get-ChildItem -LiteralPath $dir -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $dir }
 }
-function Do-Undo {
-    if (-not $Folder -and (Exists $LastFile)) {
-        $last = (Get-Content -LiteralPath $LastFile -Encoding UTF8 | Select-Object -First 1)
-        if ($last -and (Exists (JP $last '정리_기록.csv'))) {
-            if ($Yes) { $script:Folder = $last }
-            else {
-                $a = Read-Host "마지막으로 정리한 폴더를 되돌릴까요? $last (Y = 이 폴더 / 그 외 = 다른 폴더 고르기)"
-                if ($a -match '^[Yy]') { $script:Folder = $last }
-            }
-        }
-    }
-    if (-not $Folder) { $script:Folder = Pick-Folder '되돌릴 폴더(정리했던 폴더)를 고르세요' }
-    if (-not (Check-Folder $Folder)) { return }
+function Undo-One {
+    param([string]$f, [bool]$quiet)
+    $script:Folder = $f
     Set-Paths
     if (-not (Exists $LogPath)) { Write-Host "이 폴더에는 정리 기록이 없습니다. 되돌릴 것이 없습니다: $Folder"; return }
     $log = @(Import-Csv -LiteralPath $LogPath -Encoding UTF8)
     Write-Host ("{0} 에서 {1} 개를 원래 자리로 되돌립니다." -f $Folder, $log.Count)
-    if (-not $Yes) {
+    if (-not $Yes -and -not $quiet) {
         $ans = Read-Host "진행할까요? (Y = 진행 / 그 외 = 취소)"
         if ($ans -notmatch '^[Yy]') { Write-Host "취소했습니다."; return }
     }
@@ -312,7 +351,27 @@ function Do-Undo {
         Remove-Item -LiteralPath $LogPath
         if (Exists $Preview) { Remove-Item -LiteralPath $Preview }
     }
-    Write-Host ("끝났습니다. 되돌림 {0} 개, 실패 {1} 개" -f $ok, $fail) -ForegroundColor Green
+    Write-Host ("되돌림 {0} 개, 실패 {1} 개" -f $ok, $fail) -ForegroundColor Green
+}
+function Do-Undo {
+    if ($Folder) {
+        foreach ($f in ($Folder -split '\|')) { if ($f.Trim() -and (Check-Folder $f.Trim())) { Undo-One (Norm-Folder $f.Trim()) $false } }
+        return
+    }
+    $last = @()
+    if (Exists $LastFile) {
+        $last = @(Get-Content -LiteralPath $LastFile -Encoding UTF8 | Where-Object { $_ -and $_.Trim() -and (Exists (JP $_.Trim() '정리_기록.csv')) } | ForEach-Object { $_.Trim() })
+    }
+    if ($last.Count -gt 0) {
+        Write-Host "마지막으로 정리한 곳:" -ForegroundColor Cyan
+        foreach ($x in $last) { Write-Host "  - $x" }
+        $go = $Yes
+        if (-not $go) { $a = Read-Host "여기를 모두 되돌릴까요? (Y = 모두 되돌리기 / 그 외 = 다른 폴더 고르기)"; $go = ($a -match '^[Yy]') }
+        if ($go) { foreach ($x in $last) { Undo-One $x $true }; return }
+    }
+    $f = Pick-Folder '되돌릴 폴더(정리했던 폴더)를 고르세요'
+    if (-not (Check-Folder $f)) { return }
+    Undo-One (Norm-Folder $f) $false
 }
 
 if ($Mode -eq 'undo') { Do-Undo } else { Do-Run }

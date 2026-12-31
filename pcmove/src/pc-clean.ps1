@@ -578,7 +578,8 @@ function Invoke-Organize($mode) {
         return
     }
     if ($mode -ne 'undo') {
-        Write-Info '폴더 하나를 고르면 그 안의 파일을 이름을 보고 용도별 폴더로 나눕니다.'
+        Write-Info '폴더를 고르면 그 안의 파일을 이름을 보고 용도별 폴더로 나눕니다.'
+        Write-Info '폴더는 여러 개 고를 수 있고, D: 같은 자료 드라이브는 통째로 고를 수 있습니다. (C: 통째로는 안 됩니다)'
         Write-Info '캡처·임시 파일, 내용이 똑같은 파일은 [삭제대기] 폴더에 모읍니다.'
         Write-Info '지우는 것은 없고, 옮기기 전에 계획을 먼저 보여 줍니다. 메뉴 7 로 되돌릴 수 있습니다.'
         if ($script:Mismatch) { Write-Warn ('폴더 고르는 창은 실행 계정 기준으로 열립니다. C:\Users\' + $script:ConsoleName + ' 아래에서 내 폴더를 찾아 주세요.') }
