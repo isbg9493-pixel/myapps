@@ -9,10 +9,12 @@ param(
     [string]$Folder = '',
     [int]$Year = -1,          # -1 = 물어봄, 0 = 전부, 그 외 = 그 해 파일만
     [string]$SubDirs = '',    # '' = 물어봄, Y / N
+    [string]$RuleSet = '',    # '' = 물어봄, school(학교용) / home(개인용) / custom(분류규칙.txt)
     [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
 $LastFile = Join-Path $PSScriptRoot 'file-organize-last.txt'
+$RuleFile = Join-Path $PSScriptRoot '분류규칙.txt'
 
 function JP { param([string]$a, [string]$b) return (Join-Path $a $b) }
 function Exists { param([string]$p) return (Test-Path -LiteralPath $p) }
@@ -112,7 +114,7 @@ $Subjects = @(
     @('영어|Monster', '영어'),
     @('불조심', '불조심한마당')
 )
-function Classify {
+function Classify-School {
     param([string]$name)
     foreach ($r in $Rules) {
         if ($name -match $r[0]) {
@@ -126,6 +128,95 @@ function Classify {
     if ($name -match '\.(jpe?g|png|heic|bmp|webp|mp4|mov|avi|mkv)$') { return $C10 }
     if ($name -match '\.(exe|msi)$') { return $C11 }
     return $C99
+}
+
+# ---------- 개인용 · 내 규칙 (한 줄에 "폴더이름 = 낱말, 낱말, .확장자", 위에서부터 먼저 맞는 줄) ----------
+$HomeText = @'
+01 증명·서류 = 증명서, 등본, 초본, 계약서, 신청서, 확인서, 동의서, 여권, 신분증, 이력서, 자기소개서
+02 가계·영수증 = 영수증, 명세서, 청구서, 고지서, 보험, 세금, 연말정산, 견적, 거래내역
+03 여행 = 항공권, 숙소, 바우처, 여행, 티켓
+04 문서 = .hwp, .hwpx, .doc, .docx, .pdf, .txt, .rtf, .pages
+05 표·발표 = .xls, .xlsx, .xlsm, .csv, .numbers, .ppt, .pptx, .key
+06 사진 = .jpg, .jpeg, .png, .heic, .bmp, .webp, .raw, .tif, .tiff
+07 영상 = .mp4, .mov, .avi, .mkv, .wmv
+08 음악·녹음 = .mp3, .wav, .m4a, .flac
+09 압축 = .zip, .7z, .rar, .alz, .egg
+10 프로그램·설치파일 = .exe, .msi
+'@
+function Parse-Rules {   # 글 → 규칙 목록. 폴더 이름에 못 쓰는 글자는 뺀다
+    param([string]$text)
+    $out = New-Object System.Collections.ArrayList
+    foreach ($line in ($text -split "`r?`n")) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        $i = $t.IndexOf('=')
+        if ($i -lt 1) { continue }
+        $dst = ($t.Substring(0, $i) -replace '[\\/:*?"<>|]', ' ').Trim().TrimEnd('.').Trim()
+        if (-not $dst -or $dst -eq '..' -or $dst -eq '삭제대기') { continue }
+        $words = @(); $exts = @()
+        foreach ($w in ($t.Substring($i + 1) -split ',')) {
+            $w = $w.Trim().ToLower()
+            if (-not $w) { continue }
+            if ($w -match '^\.[a-z0-9]{1,8}$') { $exts += $w } else { $words += $w }
+        }
+        if ($words.Count + $exts.Count -eq 0) { continue }
+        [void]$out.Add([pscustomobject]@{ Dst = $dst; Words = $words; Exts = $exts })
+    }
+    return ,$out
+}
+function Read-TextSmart {   # 메모장이 UTF-8 로 저장했든 ANSI(한글 윈도우)로 저장했든 읽는다
+    param([string]$path)
+    $bytes = [IO.File]::ReadAllBytes($path)
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { return [Text.Encoding]::UTF8.GetString($bytes, 3, $bytes.Length - 3) }
+    if ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) { return [Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2) }
+    try { return (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes) } catch { }
+    try { return [Text.Encoding]::GetEncoding(949).GetString($bytes) } catch { return [Text.Encoding]::Default.GetString($bytes) }
+}
+$GenericRules = $null
+function Classify-Generic {
+    param([string]$name, [bool]$isDir)
+    $low = $name.ToLower()
+    $ext = ''; if (-not $isDir) { $ext = [IO.Path]::GetExtension($low) }
+    foreach ($r in $GenericRules) {
+        foreach ($w in $r.Words) { if ($low.Contains($w)) { return $r.Dst } }
+        if ($ext -and ($r.Exts -contains $ext)) { return $r.Dst }
+    }
+    return $C99
+}
+function Classify {
+    param([string]$name, [bool]$isDir = $false)
+    if ($RuleSet -eq 'school') { return (Classify-School $name) }
+    return (Classify-Generic $name $isDir)
+}
+$SampleRules = @'
+# 교실PC정리도우미 - 내 분류 규칙
+#   폴더이름 = 낱말, 낱말, .확장자
+#   위에서부터 보고 먼저 맞는 줄로 갑니다. 안 맞으면 [99 미분류]. # 으로 시작하는 줄은 설명입니다.
+
+01 증명·서류 = 증명서, 등본, 계약서, 신청서, 확인서
+02 가계 = 영수증, 명세서, 청구서, 고지서, 보험
+03 문서 = .hwp, .hwpx, .doc, .docx, .pdf, .txt, .xls, .xlsx, .ppt, .pptx
+04 사진 = .jpg, .jpeg, .png, .heic
+05 영상 = .mp4, .mov
+'@
+function Load-RuleSet {   # 고른 기준을 읽어 둔다. 못 읽으면 $false
+    if ($RuleSet -eq 'school') { return $true }
+    if ($RuleSet -eq 'home') { $script:GenericRules = Parse-Rules $HomeText; return $true }
+    if (-not (Exists $RuleFile)) {
+        try { [IO.File]::WriteAllText($RuleFile, ($SampleRules -replace "`r?`n", "`r`n"), (New-Object Text.UTF8Encoding($true))) } catch { }
+        Write-Host "분류규칙.txt 가 없어서 보기 파일을 만들었습니다: $RuleFile" -ForegroundColor Yellow
+    }
+    if (-not $Yes) {
+        $a = Read-Host "분류규칙.txt 를 메모장으로 열어 고칠까요? (Y = 열기 / 엔터 = 지금 내용대로)"
+        if ($a -match '^[Yy]') {
+            try { Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $RuleFile + '"') -Wait } catch { Write-Host '메모장을 열지 못했습니다. 파일을 직접 열어 고쳐 주세요.' }
+        }
+    }
+    if (-not (Exists $RuleFile)) { Write-Host "분류규칙.txt 를 찾지 못했습니다: $RuleFile" -ForegroundColor Red; return $false }
+    $script:GenericRules = Parse-Rules (Read-TextSmart $RuleFile)
+    if ($GenericRules.Count -eq 0) { Write-Host '분류규칙.txt 에 쓸 수 있는 규칙이 없습니다. "폴더이름 = 낱말, .확장자" 모양으로 적어 주세요.' -ForegroundColor Red; return $false }
+    Write-Host ("내 규칙 {0} 줄을 읽었습니다: {1}" -f $GenericRules.Count, (($GenericRules | ForEach-Object { $_.Dst }) -join ', '))
+    return $true
 }
 # 학생·학부모 개인정보가 들어 있을 법한 이름 (옮기기 전에 꼭 열어 볼 파일)
 $PiiRule = '명렬|명부|일람표|상담|연락처|연락망|주소록|주민등록|가족관계|생활기록부|행발|행동특성|통지표|건강기록|진단평가결과|성적|사례관리|개별화|학생 ?사진|졸업앨범|동의서|계좌'
@@ -148,12 +239,12 @@ function Build-Plan {
             if ($n -match '^\d{4} 정리$|^전체 정리$|^삭제대기$') { continue }
             # 프로그램 폴더(exe·dll 이 바로 들어 있음)와 이름으로 판단 안 되는 폴더는 그대로 둔다
             if (Get-ChildItem -LiteralPath $it.FullName -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '\.(exe|dll)$' } | Select-Object -First 1) { continue }
-            $c = Classify $n
+            $c = Classify $n $true
             if ($c -eq $C99 -or $c -eq $C10 -or $c -eq $C11) { continue }
             Add-Plan $it.FullName (JP $Root $c) 'dir' '폴더(이름 규칙)'
             continue
         }
-        if ($n -match '^desktop\.ini$|\.lnk$|^정리_기록\.csv$|^정리계획_미리보기\.csv$|^file-organize(-last)?\.(ps1|txt)$|^pc-clean\.ps1$|^교실PC정리도우미\.bat$') { continue }
+        if ($n -match '^desktop\.ini$|\.lnk$|^정리_기록\.csv$|^정리계획_미리보기\.csv$|^file-organize(-last)?\.(ps1|txt)$|^분류규칙\.txt$|^pc-clean\.ps1$|^교실PC정리도우미\.bat$') { continue }
         if ($Year -gt 0 -and $it.LastWriteTime.Year -ne $Year -and $it.CreationTime.Year -ne $Year) { continue }
 
         if ($n -match '^Snipaste_.*\.png$|^clip_\d+.*\.bmp$|^스크린샷 |^Screenshot[ _]|\.gif$|^temp_\d+|^~\$') {
@@ -236,7 +327,7 @@ function Run-One {
     if ($Plan.Count -eq 0) { Write-Host "옮길 것이 없습니다."; return }
 
     $rows = foreach ($p in $Plan) {
-        $pii = ''; if (Test-Pii (Leaf $p.Src)) { $pii = '확인' }
+        $pii = ''; if ($RuleSet -eq 'school' -and (Test-Pii (Leaf $p.Src))) { $pii = '확인' }
         [pscustomobject]@{ '종류'=$p.Kind; '원래 위치'=$p.Src; '옮길 폴더'=$p.DstDir; '이유'=$p.Why; '개인정보 확인'=$pii }
     }
     $rows | Export-Csv -LiteralPath $Preview -NoTypeInformation -Encoding UTF8
@@ -307,6 +398,16 @@ function Do-Run {
         $a = Read-Host "하위 폴더도 이름을 보고 통째로 옮길까요? (Y = 옮김 / 엔터 = 낱개 파일만)"
         if ($a -match '^[Yy]') { $script:SubDirs = 'Y' } else { $script:SubDirs = 'N' }
     }
+    if (-not $RuleSet) {
+        Write-Host ""
+        Write-Host "어떤 기준으로 나눌까요?" -ForegroundColor Cyan
+        Write-Host "  1. 학교용  - 수업자료 · 평가 · 학급경영 · 학교업무 ... (파일 이름의 낱말)"
+        Write-Host "  2. 개인용  - 증명·서류 · 가계 · 문서 · 사진 · 영상 ... (낱말과 파일 종류)"
+        Write-Host "  3. 내 규칙 - 분류규칙.txt 에 적은 대로"
+        $a = (Read-Host "번호 (엔터 = 1 학교용)").Trim()
+        if ($a -eq '2') { $script:RuleSet = 'home' } elseif ($a -eq '3') { $script:RuleSet = 'custom' } else { $script:RuleSet = 'school' }
+    }
+    if (-not (Load-RuleSet)) { return }
     $script:Done = @()
     foreach ($f in $list) { Run-One $f }
     Write-Host ""
