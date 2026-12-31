@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>새 학기 PC 설정 — IP 주소와 컴퓨터 이름 맞추기</title>
-<meta name="claude:search" content="새 학기에 교실이 바뀐 교사가 업무용 윈도우 PC의 IP 주소와 컴퓨터 이름을 정보 담당이 지정한 값으로 바꾸는 방법을 안내하는 페이지. 변경 프로그램을 내려받아 쓰거나 설정에서 직접 바꾸는 순서를 따라 하고, 바꾼 뒤 확인할 것을 누르며 점검한다. 밝고 차분한 카드형 안내문이며 휴대폰에서도 볼 수 있고 인쇄할 수 있다.">
+<title>새 학기 PC 설정 — IP 주소·컴퓨터 이름 맞추기와 추천 프로그램</title>
+<meta name="claude:search" content="새 학기에 교실이 바뀐 교사가 업무용 윈도우 PC의 IP 주소와 컴퓨터 이름을 정보 담당이 지정한 값으로 바꾸는 방법을 안내하는 페이지. 변경 프로그램을 내려받아 쓰거나 설정에서 직접 바꾸는 순서를 따라 하고, 바꾼 뒤 확인할 것을 누르며 점검한다. 학교 PC에서 무료로 쓸 수 있는 추천 프로그램(반디집, 꿀뷰, Everything, 아이캔줌잇, Snipaste)의 내려받는 곳과 쓰는 법도 안내한다. 밝고 차분한 카드형 안내문이며 휴대폰에서도 볼 수 있고 인쇄할 수 있다.">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -47,7 +47,7 @@ a{color:var(--blue)}
 .hint{font-size:14px;color:var(--sub);margin:8px 2px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:520px){.tabs{gap:4px;padding-left:10px;padding-right:10px;margin:0 -18px}.tabs button{font-size:13.5px;padding:9px 10px}body{font-size:16px}h1{font-size:28px}h2{font-size:22px}.card{padding:18px}}
-@media print{.panel[hidden],#n1,#n2{display:block!important}body{background:#fff;font-size:12pt}.card{border:1px solid #ccc;break-inside:avoid;margin:10px 0;padding:14px}.noprint{display:none!important}main{padding:0;max-width:none}}
+@media print{.panel[hidden],#n1,#n2,.app{display:block!important}body{background:#fff;font-size:12pt}.card{border:1px solid #ccc;break-inside:avoid;margin:10px 0;padding:14px}.noprint{display:none!important}main{padding:0;max-width:none}}
 </style>
 <style>
 .check{list-style:none;padding:0;margin:12px 0 0}
@@ -83,6 +83,21 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 details p{margin:8px 0 0;color:var(--sub);font-size:15px}
 .src{font-size:14px;color:var(--sub)}
 .src li{margin:6px 0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pick button{border:0;background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.pick button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.pick button[aria-pressed=true]{color:#000}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.chip.warn{background:var(--amber-soft);color:var(--amber)}
+.app h3{margin-top:18px}
+.keys{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+.keys td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
+.keys td:first-child{white-space:nowrap;width:1%;padding-right:14px}
+kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0 0;font-size:15px}
+.swap div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.swap b{display:block}
 </style>
 </head>
 <body>
@@ -92,6 +107,7 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
   <button type="button" role="tab" data-go="start" aria-selected="true">시작</button>
   <button type="button" role="tab" data-go="change" aria-selected="false">1 바꾸기</button>
   <button type="button" role="tab" data-go="check" aria-selected="false">2 확인</button>
+  <button type="button" role="tab" data-go="apps" aria-selected="false">3 프로그램</button>
   <button type="button" role="tab" data-go="help" aria-selected="false">도움말</button>
 </nav>
 
@@ -177,7 +193,203 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
 
 
 <p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">확인까지 끝났습니다. 수고하셨습니다!</p>
-<div class="next noprint"><button type="button" data-go="change">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
+<div class="next noprint"><button type="button" data-go="change">이전</button><button type="button" class="go" data-go="apps">다음: 추천 프로그램</button></div>
+</div>
+
+<div class="panel" id="p-apps" hidden>
+<section class="card">
+  <div class="eyebrow">3단계 · 골라서 설치</div>
+  <h2>새 PC에 깔아 두면 좋은 프로그램</h2>
+  <p class="sub">모두 무료이고, 아래 단추는 <b>만든 곳의 공식 누리집</b>으로 연결됩니다. 필요한 것만 골라 설치하세요. 블로그나 자료실에 올라온 설치 파일은 받지 않습니다.</p>
+  <div class="swap" aria-label="알시리즈 대신 쓰는 프로그램">
+    <div><span class="sub">알집 대신</span><b>반디집</b></div><span aria-hidden="true">·</span>
+    <div><span class="sub">알씨 대신</span><b>꿀뷰</b></div>
+  </div>
+  <div class="note"><b>알집 · 알씨는 왜 바꾸나요</b> 알집 · 알씨 무료판은 개인(가정)용이라, 학교가 라이선스를 사지 않았다면 업무용 PC에서 쓰면 안 됩니다. 반디집과 꿀뷰는 약관에서 학교 사용을 무료로 허용합니다.</div>
+</section>
+
+<div class="pick noprint" role="group" aria-label="프로그램 고르기">
+  <button type="button" data-a="bandizip" aria-pressed="true">반디집</button>
+  <button type="button" data-a="honeyview" aria-pressed="false">꿀뷰</button>
+  <button type="button" data-a="everything" aria-pressed="false">Everything</button>
+  <button type="button" data-a="zoomit" aria-pressed="false">아이캔줌잇</button>
+  <button type="button" data-a="snipaste" aria-pressed="false">Snipaste</button>
+</div>
+
+<section class="card app" id="a-bandizip" style="margin-top:8px">
+  <div class="eyebrow">압축 · 알집 대신</div>
+  <h2>반디집</h2>
+  <p class="sub">파일을 묶고(압축) 푸는 프로그램입니다. 알집으로 만든 alz · egg 파일도 풉니다.</p>
+  <div class="chips"><span class="chip">학교 무료 (스탠더드 에디션)</span><span class="chip">윈도우 10 · 11</span></div>
+  <a class="btn" href="https://kr.bandisoft.com/bandizip/" target="_blank" rel="noopener">반디집 내려받기 (공식)</a>
+  <p class="btn-url">https://kr.bandisoft.com/bandizip/</p>
+  <h3>할 수 있는 일</h3>
+  <ul>
+    <li>zip · 7z · rar · alz · egg 등 40여 가지 압축 파일 풀기</li>
+    <li>암호를 건 압축, 용량을 나눈 분할 압축</li>
+    <li>압축을 풀지 않고 안에 든 파일 미리 보기</li>
+    <li>깨져 보이는 파일 이름 바로잡기</li>
+  </ul>
+  <h3>쓰는 법</h3>
+  <ol class="steps">
+    <li><b class="k">풀기</b> 압축 파일을 마우스 오른쪽 단추로 누르고 <b class="k">알아서 풀기</b> 를 고릅니다.<small>파일이 여러 개면 폴더를 만들어 풀고, 하나면 그 자리에 풉니다.</small></li>
+    <li><b class="k">묶기</b> 파일이나 폴더를 고른 뒤 오른쪽 단추 → <b class="k">반디집으로 압축하기</b> 를 누릅니다.</li>
+    <li><b class="k">암호 · 분할</b> 압축 창에서 [암호 설정]이나 [분할 압축]을 고른 뒤 [압축 시작]을 누릅니다.</li>
+  </ol>
+  <h3>이럴 때 써요</h3>
+  <ul>
+    <li>이름 · 연락처가 든 파일을 메신저로 보낼 때 암호를 건 압축으로 보내고, 암호는 따로 알려 줍니다.</li>
+    <li>행사 사진 수백 장을 한 파일로 묶어 보냅니다. 용량 제한이 있으면 분할 압축을 씁니다.</li>
+    <li>다른 학교에서 받은 alz · egg 파일을 알집 없이 풉니다.</li>
+  </ul>
+  <div class="note"><b>알아 두기</b> 무료판은 프로그램 창에 광고가 보일 수 있습니다. 기능은 그대로 쓸 수 있습니다.</div>
+</section>
+
+<section class="card app" id="a-honeyview" style="margin-top:8px" hidden>
+  <div class="eyebrow">사진 보기 · 알씨 대신</div>
+  <h2>꿀뷰</h2>
+  <p class="sub">사진을 빠르게 넘겨 보는 가벼운 프로그램입니다. 광고가 없습니다.</p>
+  <div class="chips"><span class="chip">학교 무료</span><span class="chip">윈도우 10 · 11</span><span class="chip warn">업데이트 종료</span></div>
+  <a class="btn" href="https://kr.bandisoft.com/honeyview/" target="_blank" rel="noopener">꿀뷰 내려받기 (공식)</a>
+  <p class="btn-url">https://kr.bandisoft.com/honeyview/</p>
+  <h3>할 수 있는 일</h3>
+  <ul>
+    <li>jpg · png · gif · webp · psd 와 카메라 원본(RAW) 사진 보기</li>
+    <li>zip 같은 압축 파일을 풀지 않고 안의 사진 보기</li>
+    <li>여러 장의 크기 · 형식을 한꺼번에 바꾸기, 돌리기</li>
+    <li>찍은 날짜 · 기종 같은 사진 정보 보기</li>
+  </ul>
+  <h3>쓰는 법</h3>
+  <table class="keys">
+    <tr><td><kbd>←</kbd> <kbd>→</kbd> · 마우스 휠</td><td>이전 · 다음 사진</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>전체 화면으로 보기 · 돌아오기</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + 마우스 휠</td><td>크게 · 작게 보기</td></tr>
+    <tr><td>마우스 오른쪽 단추</td><td>변환 · 회전 · 설정 등 전체 메뉴</td></tr>
+  </table>
+  <h3>이럴 때 써요</h3>
+  <ul>
+    <li>체험학습 사진 폴더에서 한 장을 열고 화살표로 넘기며 쓸 사진을 고릅니다.</li>
+    <li>누리집에 올릴 사진이 너무 클 때, 오른쪽 단추 메뉴의 변환으로 여러 장을 한 번에 줄입니다.</li>
+    <li>압축 파일로 받은 사진을 풀지 않고 바로 훑어봅니다.</li>
+  </ul>
+  <div class="note"><b>알아 두기</b> 꿀뷰는 새 기능과 보안 업데이트가 끝난 프로그램입니다. 뒤를 이은 반디뷰는 학교에서 쓰려면 유료라서 여기서는 꿀뷰를 안내합니다. 출처를 모르는 사진 파일은 열지 말고, 불안하면 윈도우 기본 [사진] 앱을 쓰세요.</div>
+</section>
+
+<section class="card app" id="a-everything" style="margin-top:8px" hidden>
+  <div class="eyebrow">파일 찾기</div>
+  <h2>Everything</h2>
+  <p class="sub">파일 이름 몇 글자만 치면 PC 전체에서 바로 찾아 주는 프로그램입니다. 윈도우 탐색기 검색보다 훨씬 빠릅니다.</p>
+  <div class="chips"><span class="chip">업무용 무료</span><span class="chip">한국어 지원</span></div>
+  <a class="btn" href="https://www.voidtools.com/ko-kr/downloads/" target="_blank" rel="noopener">Everything 내려받기 (공식)</a>
+  <p class="btn-url">https://www.voidtools.com/ko-kr/downloads/ <span class="sub">— [64비트 설치파일]을 받으면 됩니다.</span></p>
+  <h3>할 수 있는 일</h3>
+  <ul>
+    <li>치는 대로 결과가 바로 바뀌는 파일 · 폴더 이름 검색</li>
+    <li>확장자 · 수정한 날짜 · 크기 · 폴더로 좁혀 찾기</li>
+    <li>결과에서 바로 열기, 들어 있는 폴더 열기</li>
+  </ul>
+  <h3>쓰는 법</h3>
+  <ol class="steps">
+    <li>설치 화면은 기본값 그대로 [다음]을 눌러 마칩니다.<small>처음 실행하면 잠깐 파일 목록을 만듭니다.</small></li>
+    <li>검색 칸에 파일 이름의 일부를 칩니다. 띄어 쓰면 낱말이 모두 들어간 것만 나옵니다.</li>
+    <li>결과를 두 번 누르면 열리고, 오른쪽 단추 → <b class="k">경로 열기</b> 를 누르면 그 파일이 있는 폴더가 열립니다.</li>
+  </ol>
+  <table class="keys">
+    <tr><td><code>가정통신문 3월</code></td><td>두 낱말이 모두 들어간 파일</td></tr>
+    <tr><td><code>시간표 ext:hwp;hwpx</code></td><td>한글 파일만</td></tr>
+    <tr><td><code>*.xlsx dm:today</code></td><td>오늘 고친 엑셀 파일</td></tr>
+    <tr><td><code>d: size:&gt;100mb</code></td><td>D 드라이브에서 100MB가 넘는 파일</td></tr>
+    <tr><td><code>평가 !수학</code></td><td>'평가'는 있고 '수학'은 없는 파일</td></tr>
+  </table>
+  <h3>이럴 때 써요</h3>
+  <ul>
+    <li>"작년 그 계획서 어디 뒀더라" 할 때 낱말 한두 개로 찾습니다.</li>
+    <li>새 교실 PC에 전임 선생님이 남긴 자료가 어느 폴더에 있는지 찾습니다.</li>
+    <li>용량이 큰 파일을 찾아 디스크를 비웁니다.</li>
+    <li>학년말에 "명단", "연락처" 같은 낱말로 개인정보 파일이 남았는지 한 번 더 살핍니다.</li>
+  </ul>
+  <div class="note"><b>알아 두기</b> 파일 <b>이름</b>으로 찾는 프로그램이라 문서 안의 글자는 찾지 못합니다. 설정의 HTTP 서버 · ETP/FTP 서버는 내 파일 목록을 다른 PC에 보여 주는 기능이니 켜지 마세요(처음에는 꺼져 있습니다).</div>
+</section>
+
+<section class="card app" id="a-zoomit" style="margin-top:8px" hidden>
+  <div class="eyebrow">화면 확대 · 판서</div>
+  <h2>아이캔줌잇 <span class="sub" style="font-size:16px">ICanZoomIt</span></h2>
+  <p class="sub">TV에 띄운 화면을 크게 키우고 그 위에 바로 글씨를 쓰는 프로그램입니다. 국내에서 만든 공개 프로그램이고, 설치 없이 실행 파일만 두 번 누르면 됩니다.</p>
+  <div class="chips"><span class="chip">무료 공개 프로그램</span><span class="chip">설치 없음</span></div>
+  <a class="btn" href="https://cafe.naver.com/icannote" target="_blank" rel="noopener">아이캔노트 카페에서 내려받기</a>
+  <p class="btn-url">https://cafe.naver.com/icannote <span class="sub">— 카페의 [아이캔줌잇] 게시판에 있습니다. 네이버 로그인이 필요할 수 있습니다.</span></p>
+  <h3>할 수 있는 일</h3>
+  <ul>
+    <li>화면 확대, 확대한 채로 판서</li>
+    <li>확대하지 않고 화면 위에 바로 판서</li>
+    <li>확대한 상태에서 그대로 클릭 · 입력하는 실시간 확대</li>
+  </ul>
+  <h3>쓰는 법</h3>
+  <ol class="steps">
+    <li>압축을 풀고 <b class="k">ICanZoomit</b> 을 두 번 누릅니다.<small>화면 오른쪽 아래 작업 표시줄에 돋보기 아이콘이 생깁니다.</small></li>
+    <li>아래 단축키로 확대하거나 판서합니다.<small>단축키는 돋보기 아이콘을 오른쪽 단추로 눌러 [단축키 설정]에서 모두 보고 바꿀 수 있습니다.</small></li>
+  </ol>
+  <table class="keys">
+    <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>화면 확대 — 이 상태에서 마우스 왼쪽 단추를 누르면 판서</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>확대 없이 판서</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>4</kbd></td><td>실시간 확대</td></tr>
+    <tr><td><kbd>P</kbd> <kbd>T</kbd> <kbd>D</kbd> <kbd>E</kbd></td><td>펜 · 글자 넣기 · 지우개 · 모두 지우기</td></tr>
+    <tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>Y</kbd> <kbd>O</kbd></td><td>펜 색: 빨강 · 초록 · 파랑 · 노랑 · 주황</td></tr>
+    <tr><td><kbd>Shift</kbd> · <kbd>Ctrl</kbd> · <kbd>Tab</kbd></td><td>누른 채 그리면 직선 · 사각형 · 원</td></tr>
+  </table>
+  <h3>이럴 때 써요</h3>
+  <ul>
+    <li>교과서 PDF나 누리집의 작은 글씨를 키워서 뒷자리 학생도 보게 합니다.</li>
+    <li>학생 작품이나 풀이를 띄워 놓고 그 위에 표시하며 설명합니다.</li>
+    <li>연수에서 "여기를 누르세요"를 확대해서 보여 줍니다.</li>
+  </ul>
+  <div class="note"><b>알아 두기</b> 윈도우를 켤 때마다 쓰려면 실행 파일의 바로 가기를 시작프로그램 폴더에 넣어 둡니다. <kbd>윈도우 키</kbd>+<kbd>R</kbd> → <code>shell:startup</code> 을 넣으면 그 폴더가 열립니다.</div>
+</section>
+
+<section class="card app" id="a-snipaste" style="margin-top:8px" hidden>
+  <div class="eyebrow">화면 캡처 · 띄워 두기</div>
+  <h2>Snipaste</h2>
+  <p class="sub">화면을 잘라 찍고, 찍은 그림을 화면 위에 메모지처럼 띄워 두는 프로그램입니다. 설치 없이 압축만 풀어 씁니다.</p>
+  <div class="chips"><span class="chip">1.x 버전은 업무용 무료</span><span class="chip warn">2.x는 업무용 유료</span></div>
+  <a class="btn" href="https://www.snipaste.com/download.html" target="_blank" rel="noopener">Snipaste 내려받기 (공식)</a>
+  <p class="btn-url">https://www.snipaste.com/download.html <span class="sub">— 학교 PC에는 페이지 아래쪽 <b>Previous Versions</b> 의 <b>Windows Portable (64-bit) v1.16.2</b> 를 받으세요.</span></p>
+  <div class="note"><b>버전을 꼭 확인하세요</b> 약관에서 1.x 버전은 개인 · 업무용 모두 무료이고, 2.x 버전은 업무에 쓰려면 Pro 라이선스를 사야 합니다. 마이크로소프트 스토어에 있는 것은 2.x 버전입니다.</div>
+  <h3>할 수 있는 일</h3>
+  <ul>
+    <li>창 · 단추 테두리를 알아서 잡아 주는 영역 캡처</li>
+    <li>캡처 위에 화살표 · 네모 · 글자 · 모자이크 넣기</li>
+    <li>캡처한 그림을 화면 맨 위에 띄워 두기</li>
+  </ul>
+  <h3>쓰는 법</h3>
+  <table class="keys">
+    <tr><td><kbd>F1</kbd></td><td>캡처 시작 — 마우스로 끌어 영역을 잡습니다</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>캡처를 복사 — 한글 · 메신저에 바로 붙여 넣기</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>캡처를 그림 파일로 저장</td></tr>
+    <tr><td><kbd>F3</kbd></td><td>방금 캡처(복사)한 것을 화면에 띄워 두기</td></tr>
+    <tr><td>띄운 그림에서</td><td>마우스 휠로 크기, <kbd>Ctrl</kbd>+휠로 투명도, 두 번 누르면 닫기</td></tr>
+  </table>
+  <h3>이럴 때 써요</h3>
+  <ul>
+    <li>나이스 · 에듀파인 오류 화면을 찍어 화살표를 그린 뒤 정보 담당에게 보냅니다.</li>
+    <li>공문의 표나 명단을 띄워 두고 옆에서 보며 다른 문서에 옮겨 적습니다.</li>
+    <li>안내 자료에 넣을 화면을 찍고, 이름 · 번호는 모자이크로 가립니다.</li>
+  </ul>
+  <div class="note"><b>알아 두기</b> F1을 다른 프로그램에서 써야 하면 작업 표시줄의 Snipaste 아이콘 → 오른쪽 단추 → [환경 설정]에서 단축키를 바꿉니다.</div>
+</section>
+
+<section class="card">
+  <h3>무료로 써도 되는 근거</h3>
+  <ul class="src">
+    <li>반디집 — 스탠더드 에디션은 학교 · 관공서 등에서 구매 없이 사용 가능 (<a href="https://kr.bandisoft.com/bandizip/help/license-policy/" target="_blank" rel="noopener">반디집 라이선스 정책</a>)</li>
+    <li>꿀뷰 — 개인 · 기업 · 관공서 · 학교 등 어디서나 무료 (<a href="https://kr.bandisoft.com/honeyview/eula/" target="_blank" rel="noopener">꿀뷰 이용 약관</a>)</li>
+    <li>Everything — 업무 환경에서도 사용 가능 (<a href="https://www.voidtools.com/forum/viewtopic.php?p=25105" target="_blank" rel="noopener">개발자 답변</a>)</li>
+    <li>Snipaste — 1.x는 개인 · 업무용 무료, 2.x 업무용은 Pro 필요 (<a href="https://www.snipaste.com/eula.html" target="_blank" rel="noopener">Snipaste 약관</a>)</li>
+    <li>아이캔줌잇 — 아이캔노트에서 공개한 무료 프로그램 (<a href="https://cafe.naver.com/icannote" target="_blank" rel="noopener">아이캔노트 카페</a>)</li>
+  </ul>
+  <p class="hint">2026년 12월 31일에 확인한 내용입니다. 약관은 바뀔 수 있습니다.</p>
+</section>
+
+<div class="next noprint"><button type="button" data-go="check">이전</button><button type="button" class="go" data-go="help">도움말 보기</button></div>
 </div>
 
 <div class="panel" id="p-help" hidden>
@@ -187,9 +399,10 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
   <details><summary>컴퓨터 이름에는 어떤 글자를 쓸 수 있나요?</summary><p>한글, 영문, 숫자, 붙임표(-)를 쓸 수 있고 띄어쓰기와 밑줄(_)은 쓸 수 없습니다. 길이는 영문 · 숫자 15자, 한글 7자까지입니다. 받은 이름을 그대로 넣어 주세요.</p></details>
   <details><summary>서브넷 마스크 · 게이트웨이 · DNS 서버는 무엇을 넣나요?</summary><p>이미 값이 들어 있으면 그대로 둡니다. 비어 있을 때만 정보 담당에게 받은 값을 넣어 주세요.</p></details>
   <details><summary>프로그램을 쓰고 난 뒤 폴더는 어떻게 하나요?</summary><p>정보 담당에게 결과를 알린 뒤에는 내려받은 압축 파일과 폴더를 지워도 됩니다.</p></details>
+  <details><summary>알집 · 알씨 대신 무엇을 쓰나요?</summary><p>압축은 반디집, 사진 보기는 꿀뷰를 씁니다. 둘 다 학교에서 무료로 쓸 수 있습니다. <a href="#apps">3 프로그램 탭 보기</a></p></details>
   <details><summary>교실을 옮기기 전, 예전 PC는 어떻게 정리하나요?</summary><p>학년말에 하는 개인정보 정리는 따로 안내합니다. <a href="https://isbg9493-pixel.github.io/myapps/pcmove/">교실 이사 PC 정리 보기</a></p></details>
 </section>
-<div class="next noprint"><button type="button" data-go="check">이전</button></div>
+<div class="next noprint"><button type="button" data-go="apps">이전</button></div>
 </div>
 
 </main>
@@ -218,7 +431,12 @@ details p{margin:8px 0 0;color:var(--sub);font-size:15px}
     document.getElementById('n1').hidden=b.dataset.n!=='1';
     document.getElementById('n2').hidden=b.dataset.n!=='2';
   })});
-  var names=['start','change','check','help'];
+  var ab=[].slice.call(document.querySelectorAll('.pick button[data-a]'));
+  ab.forEach(function(b){b.addEventListener('click',function(){
+    ab.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    [].slice.call(document.querySelectorAll('.app')).forEach(function(c){c.hidden=c.id!=='a-'+b.dataset.a});
+  })});
+  var names=['start','change','check','apps','help'];
   function go(name,keep){
     if(names.indexOf(name)<0)name='start';
     names.forEach(function(n){document.getElementById('p-'+n).hidden=n!==name});
