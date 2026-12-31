@@ -9,7 +9,7 @@ param(
     [string]$Folder = '',
     [int]$Year = -1,          # -1 = 물어봄, 0 = 전부, 그 외 = 그 해 파일만
     [string]$SubDirs = '',    # '' = 물어봄, Y / N
-    [string]$RuleSet = '',    # '' = 물어봄, school(학교용) / home(개인용) / custom(분류규칙.txt)
+    [string]$RuleSet = '',    # '' = 물어봄, school(담임) / subject(비담임·교과전담) / support(비교과) / home(개인용) / custom(분류규칙.txt)
     [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
@@ -143,6 +143,53 @@ $HomeText = @'
 09 압축 = .zip, .7z, .rar, .alz, .egg
 10 프로그램·설치파일 = .exe, .msi
 '@
+# ---------- 학교용 · 비담임(교과전담) ----------
+$SubjectText = @'
+08 개인 = 가족관계증명서, 주민등록등본, 계좌번호, 응시표, 이름도장
+07 연수·겸직 = 겸직, 강사카드, 이수증, 수강확인증, 직무연수
+04 학교업무 = 정량평가, 자기실적, 근무실적, 업무분장, 예산, 성과상여, 여비, 비상연락망, 학교운영위원회, 견적서, 만족도
+02 평가·세특 = 평가기준, 평가계획, 평가 계획, 수행평가, 평가지, 진단평가, 형성평가, 세특, 교과학습발달, 성취기준, 채점, 문항
+03 교과실·기자재 = 과학실, 실험실, 준비물, 교구, 기자재, 악기, 체육관, 체육창고, 영어실, 음악실, 미술실, 컴퓨터실, 물품, 약품
+05 행사·대회 = 대회, 운동회, 체육대회, 스포츠클럽, 발표회, 학예회, 공연, 전시회, 캠프, 페스티벌
+01 수업자료/체육 = 체육, 뉴스포츠, 줄넘기, 피구, 축구, 배구, 농구, 육상, 수영, paps, 표현활동
+01 수업자료/영어 = 영어, english, phonics, 파닉스
+01 수업자료/과학 = 과학, 실험, 관찰, 탐구
+01 수업자료/음악 = 음악, 악보, 가사, 리코더, 칼림바, 합주, 국악
+01 수업자료/미술 = 미술, 그리기, 만들기, 픽토그램, 판화
+01 수업자료/실과 = 실과, 코딩, 엔트리, 로봇, 목공, 바느질
+01 수업자료/도덕 = 도덕, 인권
+01 수업자료/국어 = 국어
+01 수업자료/수학 = 수학
+01 수업자료/사회 = 사회, 역사
+01 수업자료/기타 = 교과서, 학습지, 활동지, 차시, 단원, 지도안, 수업
+04 학교업무 = 계획, 안내, 교육청, 서식, 양식, 명단, 현황, 규정, 협의, 공문
+10 사진·영상 = .jpg, .jpeg, .png, .heic, .bmp, .webp, .mp4, .mov, .avi, .mkv
+11 프로그램·설치파일 = .exe, .msi
+'@
+# ---------- 학교용 · 비교과(보건 · 영양 · 사서 · 상담) ----------
+#   네 자리의 폴더를 한 세트에 다 담았다. 내 일과 상관없는 폴더는 맞는 파일이 없어서 만들어지지 않는다.
+$SupportText = @'
+08 개인 = 가족관계증명서, 주민등록등본, 계좌번호, 응시표, 이름도장
+07 연수·겸직 = 겸직, 강사카드, 이수증, 수강확인증, 직무연수
+05 학교업무 = 정량평가, 자기실적, 근무실적, 업무분장, 예산, 성과상여, 여비, 비상연락망, 학교운영위원회, 견적서
+01 보건/건강검진·검사 = 건강검진, 건강검사, 신체검사, 구강검진, 시력검사, 소변검사, 결핵, 별도검사, 신체발달
+01 보건/감염병 = 감염병, 코로나, 독감, 인플루엔자, 수두, 방역, 소독, 예방접종
+01 보건/보건교육 = 보건교육, 성교육, 흡연, 금연, 음주, 약물, 심폐소생, 응급처치
+01 보건/보건실 운영 = 보건일지, 보건실, 투약, 의약품, 약품, 요양호, 건강기록, 응급, 안전공제
+02 급식/식단·식재료 = 식단, 식재료, 발주, 검수, 급식일지, 레시피, 조리
+02 급식/위생·안전 = 위생, haccp, 알레르기, 식중독, 보존식
+02 급식/영양·식생활교육 = 영양교육, 식생활, 영양상담, 편식
+02 급식/급식 운영 = 급식, 잔반, 우유
+03 도서관/장서·구입 = 수서, 장서, 도서구입, 도서 구입, 희망도서, 희망 도서, 폐기도서, 도서목록
+03 도서관/독서교육·행사 = 독서, 독후, 작가, 북토크, 책읽기, 낭독
+03 도서관/도서관 운영 = 도서관, 대출, dls, 도서부, 사서
+04 상담/상담 기록 = 상담일지, 상담기록, 상담 기록, 사례, 위기
+04 상담/검사·심리 = 정서행동, 심리검사, 검사결과, 특성검사
+04 상담/프로그램·교육 = 집단상담, 또래상담, 생명존중, 자살예방, 학교폭력, wee, 위클래스, 상담
+05 학교업무 = 계획, 안내, 교육청, 서식, 양식, 명단, 현황, 규정, 협의, 공문
+10 사진·영상 = .jpg, .jpeg, .png, .heic, .bmp, .webp, .mp4, .mov, .avi, .mkv
+11 프로그램·설치파일 = .exe, .msi
+'@
 function Parse-Rules {   # 글 → 규칙 목록. 폴더 이름에 못 쓰는 글자는 뺀다
     param([string]$text)
     $out = New-Object System.Collections.ArrayList
@@ -151,8 +198,14 @@ function Parse-Rules {   # 글 → 규칙 목록. 폴더 이름에 못 쓰는 �
         if (-not $t -or $t.StartsWith('#')) { continue }
         $i = $t.IndexOf('=')
         if ($i -lt 1) { continue }
-        $dst = ($t.Substring(0, $i) -replace '[\\/:*?"<>|]', ' ').Trim().TrimEnd('.').Trim()
-        if (-not $dst -or $dst -eq '..' -or $dst -eq '삭제대기') { continue }
+        # 폴더이름에 / 를 쓰면 하위 폴더가 된다 (예: 수업자료/체육)
+        $parts = @()
+        foreach ($seg in ($t.Substring(0, $i) -split '/')) {
+            $seg = ($seg -replace '[\\:*?"<>|]', ' ').Trim().TrimEnd('.').Trim()
+            if ($seg -and $seg -ne '..') { $parts += $seg }
+        }
+        if ($parts.Count -eq 0 -or $parts[0] -eq '삭제대기') { continue }
+        $dst = $parts -join [IO.Path]::DirectorySeparatorChar
         $words = @(); $exts = @()
         foreach ($w in ($t.Substring($i + 1) -split ',')) {
             $w = $w.Trim().ToLower()
@@ -202,6 +255,8 @@ $SampleRules = @'
 function Load-RuleSet {   # 고른 기준을 읽어 둔다. 못 읽으면 $false
     if ($RuleSet -eq 'school') { return $true }
     if ($RuleSet -eq 'home') { $script:GenericRules = Parse-Rules $HomeText; return $true }
+    if ($RuleSet -eq 'subject') { $script:GenericRules = Parse-Rules $SubjectText; return $true }
+    if ($RuleSet -eq 'support') { $script:GenericRules = Parse-Rules $SupportText; return $true }
     if (-not (Exists $RuleFile)) {
         try { [IO.File]::WriteAllText($RuleFile, ($SampleRules -replace "`r?`n", "`r`n"), (New-Object Text.UTF8Encoding($true))) } catch { }
         Write-Host "분류규칙.txt 가 없어서 보기 파일을 만들었습니다: $RuleFile" -ForegroundColor Yellow
@@ -327,7 +382,7 @@ function Run-One {
     if ($Plan.Count -eq 0) { Write-Host "옮길 것이 없습니다."; return }
 
     $rows = foreach ($p in $Plan) {
-        $pii = ''; if ($RuleSet -eq 'school' -and (Test-Pii (Leaf $p.Src))) { $pii = '확인' }
+        $pii = ''; if (@('school','subject','support') -contains $RuleSet -and (Test-Pii (Leaf $p.Src))) { $pii = '확인' }
         [pscustomobject]@{ '종류'=$p.Kind; '원래 위치'=$p.Src; '옮길 폴더'=$p.DstDir; '이유'=$p.Why; '개인정보 확인'=$pii }
     }
     $rows | Export-Csv -LiteralPath $Preview -NoTypeInformation -Encoding UTF8
@@ -401,11 +456,13 @@ function Do-Run {
     if (-not $RuleSet) {
         Write-Host ""
         Write-Host "어떤 기준으로 나눌까요?" -ForegroundColor Cyan
-        Write-Host "  1. 학교용  - 수업자료 · 평가 · 학급경영 · 학교업무 ... (파일 이름의 낱말)"
-        Write-Host "  2. 개인용  - 증명·서류 · 가계 · 문서 · 사진 · 영상 ... (낱말과 파일 종류)"
-        Write-Host "  3. 내 규칙 - 분류규칙.txt 에 적은 대로"
-        $a = (Read-Host "번호 (엔터 = 1 학교용)").Trim()
-        if ($a -eq '2') { $script:RuleSet = 'home' } elseif ($a -eq '3') { $script:RuleSet = 'custom' } else { $script:RuleSet = 'school' }
+        Write-Host "  1. 학교용 · 담임     - 수업자료 · 평가·생기부 · 학급경영 · 학교업무 ..."
+        Write-Host "  2. 학교용 · 비담임   - 교과전담: 과목별 수업자료 · 평가·세특 · 교과실·기자재 · 행사·대회 ..."
+        Write-Host "  3. 학교용 · 비교과   - 보건 · 급식 · 도서관 · 상담 (맡은 일에 맞는 폴더만 생깁니다)"
+        Write-Host "  4. 개인용            - 증명·서류 · 가계 · 문서 · 사진 · 영상 ..."
+        Write-Host "  5. 내 규칙           - 분류규칙.txt 에 적은 대로"
+        $a = (Read-Host "번호 (엔터 = 1 담임)").Trim()
+        switch ($a) { '2' { $script:RuleSet = 'subject' } '3' { $script:RuleSet = 'support' } '4' { $script:RuleSet = 'home' } '5' { $script:RuleSet = 'custom' } default { $script:RuleSet = 'school' } }
     }
     if (-not (Load-RuleSet)) { return }
     $script:Done = @()
