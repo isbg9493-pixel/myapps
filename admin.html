@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 구글 로그인 문: 허용한 계정으로 로그인해야 화면을 보여 준다 (gate.js) -->
+<script>document.documentElement.classList.add('locked')</script>
+<style>html.locked body>*:not(#gate){display:none!important}html.locked body::after{content:"확인하고 있어요… 화면이 계속 비어 있으면 인터넷 연결을 확인해 주세요.";display:block;padding:40px 20px;text-align:center;color:#5d5d66;font:15px system-ui,sans-serif}</style>
+<noscript><style>html.locked body::after{content:"자바스크립트를 켜야 열 수 있어요."}</style></noscript>
+<script type="module" src="gate.js"></script>
+<meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="내 앱 관리">
