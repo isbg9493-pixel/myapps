@@ -5,121 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>새 학기 PC 설정 — IP 주소·컴퓨터 이름 맞추기와 추천 프로그램</title>
 <meta name="claude:search" content="새 학기에 교실이 바뀐 교사가 업무용 윈도우 PC의 IP 주소와 컴퓨터 이름을 정보 담당이 지정한 값으로 바꾸는 방법을 안내하는 페이지. 변경 프로그램을 내려받아 쓰거나 설정에서 직접 바꾸는 순서를 따라 하고, 바꾼 뒤 확인할 것을 누르며 점검한다. 학교 PC에서 무료로 쓸 수 있는 추천 프로그램(반디집, 꿀뷰, Everything, 아이캔줌잇, Snipaste)의 내려받는 곳과 쓰는 법도 안내한다. 밝고 차분한 카드형 안내문이며 휴대폰에서도 볼 수 있고 인쇄할 수 있다.">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<style>
-:root{
-  --bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;
-  --blue:#0066cc;--blue-soft:#eaf2fd;--red:#c9302c;--red-soft:#fdf0ef;--green:#1f8a4c;--green-soft:#eaf6ef;--amber:#8a5a00;--amber-soft:#fdf5e3;
-  --r:18px;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#2c2c2e;
-  --blue:#4da3ff;--blue-soft:#10263d;--red:#ff6961;--red-soft:#33171a;--green:#4cd47e;--green-soft:#12301f;--amber:#ffc55c;--amber-soft:#33280f;
-}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
-main{max-width:760px;margin:0 auto;padding:0 18px 80px}
-header{padding-top:14px}
-h1{font:400 34px/1.2 "Jua","Pretendard",sans-serif;margin:8px 0 10px}
-h2{font:400 25px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 6px}
-h3{font-size:17px;margin:0 0 8px}
-p{margin:0 0 10px}
-.sub{color:var(--sub)}
-.card{background:var(--card);border-radius:var(--r);padding:22px;margin:16px 0}
-.eyebrow{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.04em}
-ul,ol{margin:0;padding-left:1.25em}
-li{margin:5px 0}
-b.k{background:var(--blue-soft);color:var(--blue);padding:1px 7px;border-radius:6px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-code{overflow-wrap:anywhere;font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:2px 6px;border-radius:6px}
-a{color:var(--blue)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding:10px 18px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;border:0;background:var(--card);color:var(--sub);font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;white-space:nowrap}
-.tabs button[aria-selected=true]{background:var(--text);color:var(--bg)}
-.tabs button.done::after{content:" ✓";color:var(--green)}
-.tabs button[aria-selected=true].done::after{color:inherit}
-.next{display:flex;gap:10px;margin:18px 0 0}
-.next button{border:0;font:inherit;font-weight:700;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:50px;background:var(--card);color:var(--text)}
-.next button.go{flex:1;background:var(--blue);color:#fff}
-@media (prefers-color-scheme:dark){.next button.go{color:#000}}
-.next button:disabled{background:var(--line);color:var(--sub);cursor:default}
-.hint{font-size:14px;color:var(--sub);margin:8px 2px 0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:520px){.tabs{gap:4px;padding-left:10px;padding-right:10px;margin:0 -18px}.tabs button{font-size:13.5px;padding:9px 10px}body{font-size:16px}h1{font-size:28px}h2{font-size:22px}.card{padding:18px}}
-@media print{.panel[hidden],#n1,#n2,.app{display:block!important}body{background:#fff;font-size:12pt}.card{border:1px solid #ccc;break-inside:avoid;margin:10px 0;padding:14px}.noprint{display:none!important}main{padding:0;max-width:none}}
-</style>
-<style>
-.check{list-style:none;padding:0;margin:12px 0 0}
-.check li{margin:0;border-top:1px solid var(--line)}
-.check label{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;cursor:pointer;min-height:44px}
-.check input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:2px 0 0;border:2px solid var(--sub);border-radius:50%;transition:.15s}
-.check input:checked{background:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.check input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.check input:checked+span{color:var(--sub)}
-.check small{display:block;color:var(--sub);font-size:14px}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-.stop{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:600;margin-top:14px}
-
-.seg{display:inline-flex;background:var(--bg);border-radius:11px;padding:3px;margin:8px 0 4px}
-.seg button{border:0;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border-radius:9px;cursor:pointer;min-height:40px}
-.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.steps{list-style:none;padding:0;counter-reset:s;margin:12px 0 0}
-.steps>li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line);margin:0}
-.steps>li::before{content:counter(s);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:15px;display:grid;place-items:center}
-.steps small{display:block;color:var(--sub);font-size:14px;margin-top:2px}
-.note{background:var(--amber-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
-.note b{color:var(--amber)}
-.btn{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:12px;margin:6px 0 2px}
-.btn-url{font-size:14px;color:var(--sub);margin:4px 0 0;overflow-wrap:anywhere}
-.os[hidden]{display:none}
-.os-title{display:none}
-@media print{.os-title{display:block;margin-top:14px}}
-
-details{border-top:1px solid var(--line);padding:12px 0}
-details:first-of-type{border-top:0}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-details p{margin:8px 0 0;color:var(--sub);font-size:15px}
-.src{font-size:14px;color:var(--sub)}
-.src li{margin:6px 0}
-.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-.pick button{border:0;background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
-.pick button[aria-pressed=true]{background:var(--blue);color:#fff}
-@media (prefers-color-scheme:dark){.pick button[aria-pressed=true]{color:#000}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
-.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--green-soft);color:var(--green)}
-.chip.warn{background:var(--amber-soft);color:var(--amber)}
-.app h3{margin-top:18px}
-.keys{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
-.keys td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
-.keys td:first-child{white-space:nowrap;width:1%;padding-right:14px}
-kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
-.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0 0;font-size:15px}
-.swap div{background:var(--bg);border-radius:12px;padding:10px 12px}
-.swap b{display:block}
-</style>
+<link rel="stylesheet" href="../guide.css?v=1">
 </head>
-<body>
+<body data-key="newterm-checklist-v1">
+<a class="skip" href="#body">본문으로 건너뛰기</a>
 <main>
+<h1 class="site">새 학기 PC 설정</h1>
 
-<nav class="tabs noprint" role="tablist" aria-label="단계">
+<div class="tabs noprint" role="tablist" aria-label="단계">
   <button type="button" role="tab" data-go="start" aria-selected="true">시작</button>
-  <button type="button" role="tab" data-go="change" aria-selected="false">1 바꾸기</button>
-  <button type="button" role="tab" data-go="check" aria-selected="false">2 확인</button>
-  <button type="button" role="tab" data-go="apps" aria-selected="false">3 프로그램</button>
+  <button type="button" role="tab" data-go="change" aria-selected="false"><span class="n">1</span>바꾸기</button>
+  <button type="button" role="tab" data-go="check" aria-selected="false"><span class="n">2</span>확인</button>
+  <button type="button" role="tab" data-go="apps" aria-selected="false"><span class="n">3</span>프로그램</button>
   <button type="button" role="tab" data-go="help" aria-selected="false">도움말</button>
-</nav>
+</div>
+<div id="body" tabindex="-1"></div>
 
 <div class="panel" id="p-start">
 <header>
   <div class="eyebrow">새 학기 정보화기기 현행화</div>
-  <h1>새 교실 PC,<br>IP 주소와 컴퓨터 이름 맞추기</h1>
+  <h2 class="big">새 교실 PC,<br>IP 주소와 컴퓨터 이름 맞추기</h2>
   <p class="sub">교실이 바뀌면 PC의 IP 주소와 컴퓨터 이름도 새 교실에 맞게 바꿉니다. <b>정보 담당에게 받은 값을 그대로 넣는 작업</b>이고 5분쯤 걸립니다.</p>
 </header>
 
 <section class="card">
-  <h3>준비물</h3>
+  <h2>준비물</h2>
   <ul>
     <li>정보 담당에게 받은 내 교실의 <b>컴퓨터 이름</b>과 <b>IP 주소</b></li>
     <li>서브넷 마스크 · 게이트웨이 · DNS 서버 값 <span class="sub">(지금 값과 같으면 다시 넣지 않아도 됩니다)</span></li>
@@ -133,43 +44,43 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
 </div>
 
 <div class="panel" id="p-change" hidden>
-<div class="seg noprint" role="group" aria-label="방법 고르기">
-  <button type="button" data-n="1" aria-pressed="true">변경 프로그램으로</button>
-  <button type="button" data-n="2" aria-pressed="false">설정에서 직접</button>
+<div class="seg noprint" role="group" data-group aria-label="방법 고르기">
+  <button type="button" data-show="n1" aria-pressed="true">변경 프로그램으로</button>
+  <button type="button" data-show="n2" aria-pressed="false">설정에서 직접</button>
 </div>
-<section class="card" id="n1" style="margin-top:8px">
+<section class="card" id="n1">
   <div class="eyebrow">1단계 · 방법 ①</div>
   <h2>변경 프로그램으로 하기</h2>
   <p class="sub"><b>IP컴퓨터명변경</b> 압축 파일을 내려받아 쓰는 방법입니다. 지금 설정을 먼저 보여 주고, 바꿀 내용을 확인받은 뒤에만 바꿉니다.</p>
   <a class="btn" href="https://isbg9493-pixel.github.io/myapps/newterm/IP컴퓨터명변경.zip" target="_blank" rel="noopener">변경 프로그램 내려받기</a>
-  <p class="btn-url">폰으로 보고 계시면, 바꿀 PC에서 이 주소를 열어 내려받으세요: https://isbg9493-pixel.github.io/myapps/newterm/</p>
+  <p class="btn-url">폰으로 보고 계시면, 바꿀 PC에서 이 주소를 열어 내려받으세요.<span class="url">https://isbg9493-pixel.github.io/myapps/newterm/</span></p>
   <ol class="steps">
-    <li>내려받은 파일의 압축을 풀고 <b class="k">IP컴퓨터명변경.bat</b> 을 두 번 누릅니다.<small>관리자 권한 확인 창이 뜨면 [예]를 누릅니다. 보안 경고가 뜨면 [추가 정보] → [실행]입니다.</small></li>
-    <li>화면에 나온 <b class="k">지금 설정</b> 을 확인합니다.<small>정보 담당이 [지정목록.csv] 파일을 함께 주었다면 같은 폴더에 넣고 실행하세요. 목록에서 내 교실 번호만 고르면 됩니다.</small></li>
-    <li>받은 <b class="k">컴퓨터 이름</b> 과 <b class="k">IP 주소</b> 를 넣습니다.<small>바꾸지 않을 항목은 엔터만 누릅니다. 서브넷 마스크 · 게이트웨이 · DNS 서버는 지금 값을 그대로 씁니다. 지금 값이 없을 때만 따로 묻습니다.</small></li>
-    <li><b class="k">이렇게 바꿉니다</b> 화면에서 받은 값과 같은지 본 뒤 <b class="k">y</b> 를 누릅니다.</li>
+    <li>내려받은 파일의 압축을 풀고 <b class="k">IP컴퓨터명변경.bat</b>을 두 번 누릅니다.<small>관리자 권한 확인 창이 뜨면 [예]를 누릅니다. 보안 경고가 뜨면 [추가 정보] → [실행]입니다.</small></li>
+    <li>화면에 나온 <b class="k">지금 설정</b>을 확인합니다.<small>정보 담당이 [지정목록.csv] 파일을 함께 주었다면 같은 폴더에 넣고 실행하세요. 목록에서 내 교실 번호만 고르면 됩니다.</small></li>
+    <li>받은 <b class="k">컴퓨터 이름</b>과 <b class="k">IP 주소</b>를 넣습니다.<small>바꾸지 않을 항목은 엔터만 누릅니다. 서브넷 마스크 · 게이트웨이 · DNS 서버는 지금 값을 그대로 씁니다. 지금 값이 없을 때만 따로 묻습니다.</small></li>
+    <li><b class="k">이렇게 바꿉니다</b> 화면에서 받은 값과 같은지 본 뒤 <span class="it"><kbd>y</kbd>를</span> 누릅니다.</li>
     <li>컴퓨터 이름을 바꿨다면 PC를 다시 시작합니다.<small>프로그램이 다시 시작할지 물어봅니다. IP 주소는 바로 바뀝니다.</small></li>
   </ol>
-  <div class="note"><b>[주의]가 나오면</b> "이미 쓰고 있는 기기가 있습니다"나 "같은 대역이 아닙니다"는 숫자를 잘못 넣었을 때 나오는 안내입니다. n 을 누르고 받은 값을 다시 확인해 주세요.</div>
+  <div class="note"><b>[주의]가 나오면</b> "이미 쓰고 있는 기기가 있습니다"나 "같은 대역이 아닙니다"는 숫자를 잘못 넣었을 때 나오는 안내입니다. <span class="it"><kbd>n</kbd>을</span> 누르고 받은 값을 다시 확인해 주세요.</div>
 </section>
 
-<section class="card" id="n2" style="margin-top:8px" hidden>
+<section class="card" id="n2" hidden>
   <div class="eyebrow">1단계 · 방법 ②</div>
   <h2>설정에서 직접 하기</h2>
   <p class="sub">프로그램이 실행되지 않을 때 쓰는 방법입니다. 윈도우 10과 11에서 똑같이 할 수 있습니다.</p>
-  <h3 style="margin-top:14px">IP 주소 바꾸기</h3>
+  <h3>IP 주소 바꾸기</h3>
   <ol class="steps">
-    <li>키보드의 <b class="k">윈도우 키 + R</b> 을 누르고 <code>ncpa.cpl</code> 을 넣은 뒤 엔터를 누릅니다.</li>
-    <li><b class="k">이더넷</b> 을 마우스 오른쪽 단추로 눌러 <b class="k">속성</b> 을 엽니다.</li>
-    <li><b class="k">인터넷 프로토콜 버전 4(TCP/IPv4)</b> 를 고르고 <b class="k">속성</b> 을 누릅니다.<small>체크는 그대로 두고 글자를 눌러 고릅니다. 버전 6이 아니라 4입니다.</small></li>
-    <li><b class="k">다음 IP 주소 사용</b> 을 고르고 IP 주소 · 서브넷 마스크 · 기본 게이트웨이를 넣습니다.<small>이미 값이 있으면 IP 주소 칸만 받은 값으로 고칩니다.</small></li>
-    <li><b class="k">다음 DNS 서버 주소 사용</b> 에 기본 설정 DNS 서버와 보조 DNS 서버를 넣습니다.<small>이미 값이 있으면 그대로 둡니다.</small></li>
+    <li>키보드의 <b class="k">윈도우 키 + R</b>을 누르고 <code>ncpa.cpl</code>을 넣은 뒤 엔터를 누릅니다.</li>
+    <li><b class="k">이더넷</b>을 마우스 오른쪽 단추로 눌러 <b class="k">속성</b>을 엽니다.</li>
+    <li><b class="k">인터넷 프로토콜 버전 4(TCP/IPv4)</b>를 고르고 <b class="k">속성</b>을 누릅니다.<small>체크는 그대로 두고 글자를 눌러 고릅니다. 버전 6이 아니라 4입니다.</small></li>
+    <li><b class="k">다음 IP 주소 사용</b>을 고르고 IP 주소 · 서브넷 마스크 · 기본 게이트웨이를 넣습니다.<small>이미 값이 있으면 IP 주소 칸만 받은 값으로 고칩니다.</small></li>
+    <li><b class="k">다음 DNS 서버 주소 사용</b>에 기본 설정 DNS 서버와 보조 DNS 서버를 넣습니다.<small>이미 값이 있으면 그대로 둡니다.</small></li>
     <li>[확인] → [닫기]를 누릅니다.</li>
   </ol>
-  <h3 style="margin-top:18px">컴퓨터 이름 바꾸기</h3>
+  <h3>컴퓨터 이름 바꾸기</h3>
   <ol class="steps">
-    <li><b class="k">윈도우 키 + R</b> 을 누르고 <code>sysdm.cpl</code> 을 넣은 뒤 엔터를 누릅니다.</li>
-    <li><b class="k">컴퓨터 이름</b> 탭에서 <b class="k">변경</b> 을 누릅니다.</li>
+    <li><b class="k">윈도우 키 + R</b>을 누르고 <code>sysdm.cpl</code>을 넣은 뒤 엔터를 누릅니다.</li>
+    <li><b class="k">컴퓨터 이름</b> 탭에서 <b class="k">변경</b>을 누릅니다.</li>
     <li>컴퓨터 이름 칸에 받은 이름을 넣고 [확인]을 누릅니다.<small>아래의 작업 그룹은 건드리지 않습니다.</small></li>
     <li>안내에 따라 PC를 다시 시작합니다.</li>
   </ol>
@@ -184,7 +95,7 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <div class="eyebrow">2단계</div>
   <h2>바꾼 뒤 확인</h2>
   <p class="sub">PC를 다시 시작한 뒤 하나씩 누르며 확인해 주세요.</p>
-  <ul class="check" id="after">
+  <ul class="check" id="list-after" data-done="doneMsg">
     <li><label><input type="checkbox" id="g1"><span>PC를 다시 시작한 뒤 인터넷과 업무포털이 열린다</span></label></li>
     <li><label><input type="checkbox" id="g2"><span>메신저에 로그인되고 프린터로 인쇄가 된다<small>프린터가 안 되면 프린터를 다시 연결해야 할 수 있습니다.</small></span></label></li>
     <li><label><input type="checkbox" id="g3"><span>바꾼 컴퓨터 이름 · IP 주소 · MAC 주소를 정보 담당에게 알렸다<small>프로그램을 썼다면 같은 폴더에 생긴 [변경결과] 파일에 적혀 있습니다.</small></span></label></li>
@@ -192,7 +103,7 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
 </section>
 
 
-<p class="hint" id="doneMsg" hidden style="font-size:17px;color:var(--green);font-weight:700">확인까지 끝났습니다. 수고하셨습니다!</p>
+<p class="donemsg" id="doneMsg" role="status" hidden>확인까지 끝났습니다. 수고하셨습니다!</p>
 <div class="next noprint"><button type="button" data-go="change">이전</button><button type="button" class="go" data-go="apps">다음: 추천 프로그램</button></div>
 </div>
 
@@ -201,28 +112,28 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <div class="eyebrow">3단계 · 골라서 설치</div>
   <h2>새 PC에 깔아 두면 좋은 프로그램</h2>
   <p class="sub">모두 무료이고, 아래 단추는 <b>만든 곳의 공식 누리집</b>으로 연결됩니다. 필요한 것만 골라 설치하세요. 블로그나 자료실에 올라온 설치 파일은 받지 않습니다.</p>
-  <div class="swap" aria-label="알시리즈 대신 쓰는 프로그램">
-    <div><span class="sub">알집 대신</span><b>반디집</b></div><span aria-hidden="true">·</span>
-    <div><span class="sub">알씨 대신</span><b>꿀뷰</b></div>
-  </div>
+  <ul class="swap">
+    <li>알집 → <b>반디집</b></li>
+    <li>알씨 → <b>꿀뷰</b></li>
+  </ul>
   <div class="note"><b>알집 · 알씨는 왜 바꾸나요</b> 알집 · 알씨 무료판은 개인(가정)용이라, 학교가 라이선스를 사지 않았다면 업무용 PC에서 쓰면 안 됩니다. 반디집과 꿀뷰는 약관에서 학교 사용을 무료로 허용합니다.</div>
 </section>
 
-<div class="pick noprint" role="group" aria-label="프로그램 고르기">
-  <button type="button" data-a="bandizip" aria-pressed="true">반디집</button>
-  <button type="button" data-a="honeyview" aria-pressed="false">꿀뷰</button>
-  <button type="button" data-a="everything" aria-pressed="false">Everything</button>
-  <button type="button" data-a="zoomit" aria-pressed="false">아이캔줌잇</button>
-  <button type="button" data-a="snipaste" aria-pressed="false">Snipaste</button>
+<div class="pick noprint" role="group" data-group aria-label="프로그램 고르기">
+  <button type="button" data-show="a-bandizip" aria-pressed="true">반디집</button>
+  <button type="button" data-show="a-honeyview" aria-pressed="false">꿀뷰</button>
+  <button type="button" data-show="a-everything" aria-pressed="false">Everything</button>
+  <button type="button" data-show="a-zoomit" aria-pressed="false">아이캔줌잇</button>
+  <button type="button" data-show="a-snipaste" aria-pressed="false">Snipaste</button>
 </div>
 
-<section class="card app" id="a-bandizip" style="margin-top:8px">
+<section class="card app" id="a-bandizip">
   <div class="eyebrow">압축 · 알집 대신</div>
   <h2>반디집</h2>
   <p class="sub">파일을 묶고(압축) 푸는 프로그램입니다. 알집으로 만든 alz · egg 파일도 풉니다.</p>
   <div class="chips"><span class="chip">학교 무료 (스탠더드 에디션)</span><span class="chip">윈도우 10 · 11</span></div>
   <a class="btn" href="https://kr.bandisoft.com/bandizip/" target="_blank" rel="noopener">반디집 내려받기 (공식)</a>
-  <p class="btn-url">https://kr.bandisoft.com/bandizip/</p>
+  <p class="btn-url"><span class="url">https://kr.bandisoft.com/bandizip/</span></p>
   <h3>할 수 있는 일</h3>
   <ul>
     <li>zip · 7z · rar · alz · egg 등 40여 가지 압축 파일 풀기</li>
@@ -232,9 +143,9 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   </ul>
   <h3>쓰는 법</h3>
   <ol class="steps">
-    <li><b class="k">풀기</b> 압축 파일을 마우스 오른쪽 단추로 누르고 <b class="k">알아서 풀기</b> 를 고릅니다.<small>파일이 여러 개면 폴더를 만들어 풀고, 하나면 그 자리에 풉니다.</small></li>
-    <li><b class="k">묶기</b> 파일이나 폴더를 고른 뒤 오른쪽 단추 → <b class="k">반디집으로 압축하기</b> 를 누릅니다.</li>
-    <li><b class="k">암호 · 분할</b> 압축 창에서 [암호 설정]이나 [분할 압축]을 고른 뒤 [압축 시작]을 누릅니다.</li>
+    <li><b>풀기</b> — 압축 파일을 마우스 오른쪽 단추로 누르고 <b class="k">알아서 풀기</b>를 고릅니다.<small>파일이 여러 개면 폴더를 만들어 풀고, 하나면 그 자리에 풉니다.</small></li>
+    <li><b>묶기</b> — 파일이나 폴더를 고른 뒤 오른쪽 단추 → <b class="k">반디집으로 압축하기</b>를 누릅니다.</li>
+    <li><b>암호 · 분할</b> — 압축 창에서 [암호 설정]이나 [분할 압축]을 고른 뒤 [압축 시작]을 누릅니다.</li>
   </ol>
   <h3>이럴 때 써요</h3>
   <ul>
@@ -245,13 +156,13 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <div class="note"><b>알아 두기</b> 무료판은 프로그램 창에 광고가 보일 수 있습니다. 기능은 그대로 쓸 수 있습니다.</div>
 </section>
 
-<section class="card app" id="a-honeyview" style="margin-top:8px" hidden>
+<section class="card app" id="a-honeyview" hidden>
   <div class="eyebrow">사진 보기 · 알씨 대신</div>
   <h2>꿀뷰</h2>
   <p class="sub">사진을 빠르게 넘겨 보는 가벼운 프로그램입니다. 광고가 없습니다.</p>
   <div class="chips"><span class="chip">학교 무료</span><span class="chip">윈도우 10 · 11</span><span class="chip warn">업데이트 종료</span></div>
   <a class="btn" href="https://kr.bandisoft.com/honeyview/" target="_blank" rel="noopener">꿀뷰 내려받기 (공식)</a>
-  <p class="btn-url">https://kr.bandisoft.com/honeyview/</p>
+  <p class="btn-url"><span class="url">https://kr.bandisoft.com/honeyview/</span></p>
   <h3>할 수 있는 일</h3>
   <ul>
     <li>jpg · png · gif · webp · psd 와 카메라 원본(RAW) 사진 보기</li>
@@ -261,10 +172,10 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   </ul>
   <h3>쓰는 법</h3>
   <table class="keys">
-    <tr><td><kbd>←</kbd> <kbd>→</kbd> · 마우스 휠</td><td>이전 · 다음 사진</td></tr>
-    <tr><td><kbd>Enter</kbd></td><td>전체 화면으로 보기 · 돌아오기</td></tr>
-    <tr><td><kbd>Ctrl</kbd> + 마우스 휠</td><td>크게 · 작게 보기</td></tr>
-    <tr><td>마우스 오른쪽 단추</td><td>변환 · 회전 · 설정 등 전체 메뉴</td></tr>
+    <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> · 마우스 휠</th><td>이전 · 다음 사진</td></tr>
+    <tr><th scope="row"><kbd>Enter</kbd></th><td>전체 화면으로 보기 · 돌아오기</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd> + 마우스 휠</th><td>크게 · 작게 보기</td></tr>
+    <tr><th scope="row">마우스 오른쪽 단추</th><td>변환 · 회전 · 설정 등 전체 메뉴</td></tr>
   </table>
   <h3>이럴 때 써요</h3>
   <ul>
@@ -275,13 +186,13 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <div class="note"><b>알아 두기</b> 꿀뷰는 새 기능과 보안 업데이트가 끝난 프로그램입니다. 뒤를 이은 반디뷰는 학교에서 쓰려면 유료라서 여기서는 꿀뷰를 안내합니다. 출처를 모르는 사진 파일은 열지 말고, 불안하면 윈도우 기본 [사진] 앱을 쓰세요.</div>
 </section>
 
-<section class="card app" id="a-everything" style="margin-top:8px" hidden>
+<section class="card app" id="a-everything" hidden>
   <div class="eyebrow">파일 찾기</div>
   <h2>Everything</h2>
   <p class="sub">파일 이름 몇 글자만 치면 PC 전체에서 바로 찾아 주는 프로그램입니다. 윈도우 탐색기 검색보다 훨씬 빠릅니다.</p>
   <div class="chips"><span class="chip">업무용 무료</span><span class="chip">한국어 지원</span></div>
   <a class="btn" href="https://www.voidtools.com/ko-kr/downloads/" target="_blank" rel="noopener">Everything 내려받기 (공식)</a>
-  <p class="btn-url">https://www.voidtools.com/ko-kr/downloads/ <span class="sub">— [64비트 설치파일]을 받으면 됩니다.</span></p>
+  <p class="btn-url">[64비트 설치파일]을 받으면 됩니다.<span class="url">https://www.voidtools.com/ko-kr/downloads/</span></p>
   <h3>할 수 있는 일</h3>
   <ul>
     <li>치는 대로 결과가 바로 바뀌는 파일 · 폴더 이름 검색</li>
@@ -292,14 +203,14 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <ol class="steps">
     <li>설치 화면은 기본값 그대로 [다음]을 눌러 마칩니다.<small>처음 실행하면 잠깐 파일 목록을 만듭니다.</small></li>
     <li>검색 칸에 파일 이름의 일부를 칩니다. 띄어 쓰면 낱말이 모두 들어간 것만 나옵니다.</li>
-    <li>결과를 두 번 누르면 열리고, 오른쪽 단추 → <b class="k">경로 열기</b> 를 누르면 그 파일이 있는 폴더가 열립니다.</li>
+    <li>결과를 두 번 누르면 열리고, 오른쪽 단추 → <b class="k">경로 열기</b>를 누르면 그 파일이 있는 폴더가 열립니다.</li>
   </ol>
   <table class="keys">
-    <tr><td><code>가정통신문 3월</code></td><td>두 낱말이 모두 들어간 파일</td></tr>
-    <tr><td><code>시간표 ext:hwp;hwpx</code></td><td>한글 파일만</td></tr>
-    <tr><td><code>*.xlsx dm:today</code></td><td>오늘 고친 엑셀 파일</td></tr>
-    <tr><td><code>d: size:&gt;100mb</code></td><td>D 드라이브에서 100MB가 넘는 파일</td></tr>
-    <tr><td><code>평가 !수학</code></td><td>'평가'는 있고 '수학'은 없는 파일</td></tr>
+    <tr><th scope="row"><code>가정통신문 3월</code></th><td>두 낱말이 모두 들어간 파일</td></tr>
+    <tr><th scope="row"><code>시간표 ext:hwp;hwpx</code></th><td>한글 파일만</td></tr>
+    <tr><th scope="row"><code>*.xlsx dm:today</code></th><td>오늘 고친 엑셀 파일</td></tr>
+    <tr><th scope="row"><code>d: size:&gt;100mb</code></th><td>D 드라이브에서 100MB가 넘는 파일</td></tr>
+    <tr><th scope="row"><code>평가 !수학</code></th><td>'평가'는 있고 '수학'은 없는 파일</td></tr>
   </table>
   <h3>이럴 때 써요</h3>
   <ul>
@@ -311,13 +222,13 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   <div class="note"><b>알아 두기</b> 파일 <b>이름</b>으로 찾는 프로그램이라 문서 안의 글자는 찾지 못합니다. 설정의 HTTP 서버 · ETP/FTP 서버는 내 파일 목록을 다른 PC에 보여 주는 기능이니 켜지 마세요(처음에는 꺼져 있습니다).</div>
 </section>
 
-<section class="card app" id="a-zoomit" style="margin-top:8px" hidden>
+<section class="card app" id="a-zoomit" hidden>
   <div class="eyebrow">화면 확대 · 판서</div>
-  <h2>아이캔줌잇 <span class="sub" style="font-size:16px">ICanZoomIt</span></h2>
+  <h2>아이캔줌잇 (ICanZoomIt)</h2>
   <p class="sub">TV에 띄운 화면을 크게 키우고 그 위에 바로 글씨를 쓰는 프로그램입니다. 국내에서 만든 공개 프로그램이고, 설치 없이 실행 파일만 두 번 누르면 됩니다.</p>
   <div class="chips"><span class="chip">무료 공개 프로그램</span><span class="chip">설치 없음</span></div>
   <a class="btn" href="https://cafe.naver.com/icannote" target="_blank" rel="noopener">아이캔노트 카페에서 내려받기</a>
-  <p class="btn-url">https://cafe.naver.com/icannote <span class="sub">— 카페의 [아이캔줌잇] 게시판에 있습니다. 네이버 로그인이 필요할 수 있습니다.</span></p>
+  <p class="btn-url">카페의 [아이캔줌잇] 게시판에 있습니다. 네이버 로그인이 필요할 수 있습니다.<span class="url">https://cafe.naver.com/icannote</span></p>
   <h3>할 수 있는 일</h3>
   <ul>
     <li>화면 확대, 확대한 채로 판서</li>
@@ -326,16 +237,16 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   </ul>
   <h3>쓰는 법</h3>
   <ol class="steps">
-    <li>압축을 풀고 <b class="k">ICanZoomit</b> 을 두 번 누릅니다.<small>화면 오른쪽 아래 작업 표시줄에 돋보기 아이콘이 생깁니다.</small></li>
+    <li>압축을 풀고 <b class="k">ICanZoomit</b>을 두 번 누릅니다.<small>화면 오른쪽 아래 작업 표시줄에 돋보기 아이콘이 생깁니다.</small></li>
     <li>아래 단축키로 확대하거나 판서합니다.<small>단축키는 돋보기 아이콘을 오른쪽 단추로 눌러 [단축키 설정]에서 모두 보고 바꿀 수 있습니다.</small></li>
   </ol>
   <table class="keys">
-    <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>화면 확대 — 이 상태에서 마우스 왼쪽 단추를 누르면 판서</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>확대 없이 판서</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>4</kbd></td><td>실시간 확대</td></tr>
-    <tr><td><kbd>P</kbd> <kbd>T</kbd> <kbd>D</kbd> <kbd>E</kbd></td><td>펜 · 글자 넣기 · 지우개 · 모두 지우기</td></tr>
-    <tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>Y</kbd> <kbd>O</kbd></td><td>펜 색: 빨강 · 초록 · 파랑 · 노랑 · 주황</td></tr>
-    <tr><td><kbd>Shift</kbd> · <kbd>Ctrl</kbd> · <kbd>Tab</kbd></td><td>누른 채 그리면 직선 · 사각형 · 원</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>1</kbd></th><td>화면 확대 — 이 상태에서 마우스 왼쪽 단추를 누르면 판서</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>2</kbd></th><td>확대 없이 판서</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>4</kbd></th><td>실시간 확대</td></tr>
+    <tr><th scope="row"><kbd>P</kbd> <kbd>T</kbd> <kbd>D</kbd> <kbd>E</kbd></th><td>펜 · 글자 넣기 · 지우개 · 모두 지우기</td></tr>
+    <tr><th scope="row"><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>Y</kbd> <kbd>O</kbd></th><td>펜 색: 빨강 · 초록 · 파랑 · 노랑 · 주황</td></tr>
+    <tr><th scope="row"><kbd>Shift</kbd> · <kbd>Ctrl</kbd> · <kbd>Tab</kbd></th><td>누른 채 그리면 직선 · 사각형 · 원</td></tr>
   </table>
   <h3>이럴 때 써요</h3>
   <ul>
@@ -343,16 +254,16 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
     <li>학생 작품이나 풀이를 띄워 놓고 그 위에 표시하며 설명합니다.</li>
     <li>연수에서 "여기를 누르세요"를 확대해서 보여 줍니다.</li>
   </ul>
-  <div class="note"><b>알아 두기</b> 윈도우를 켤 때마다 쓰려면 실행 파일의 바로 가기를 시작프로그램 폴더에 넣어 둡니다. <kbd>윈도우 키</kbd>+<kbd>R</kbd> → <code>shell:startup</code> 을 넣으면 그 폴더가 열립니다.</div>
+  <div class="note"><b>알아 두기</b> 윈도우를 켤 때마다 쓰려면 실행 파일의 바로 가기를 시작프로그램 폴더에 넣어 둡니다. <kbd>윈도우 키</kbd>+<kbd>R</kbd> → <code>shell:startup</code>을 넣으면 그 폴더가 열립니다.</div>
 </section>
 
-<section class="card app" id="a-snipaste" style="margin-top:8px" hidden>
+<section class="card app" id="a-snipaste" hidden>
   <div class="eyebrow">화면 캡처 · 띄워 두기</div>
   <h2>Snipaste</h2>
   <p class="sub">화면을 잘라 찍고, 찍은 그림을 화면 위에 메모지처럼 띄워 두는 프로그램입니다. 설치 없이 압축만 풀어 씁니다.</p>
   <div class="chips"><span class="chip">1.x 버전은 업무용 무료</span><span class="chip warn">2.x는 업무용 유료</span></div>
   <a class="btn" href="https://www.snipaste.com/download.html" target="_blank" rel="noopener">Snipaste 내려받기 (공식)</a>
-  <p class="btn-url">https://www.snipaste.com/download.html <span class="sub">— 학교 PC에는 페이지 아래쪽 <b>Previous Versions</b> 의 <b>Windows Portable (64-bit) v1.16.2</b> 를 받으세요.</span></p>
+  <p class="btn-url">학교 PC에는 페이지 아래쪽 <b>Previous Versions</b>의 <b>Windows Portable (64-bit) v1.16.2</b>를 받으세요.<span class="url">https://www.snipaste.com/download.html</span></p>
   <div class="note"><b>버전을 꼭 확인하세요</b> 약관에서 1.x 버전은 개인 · 업무용 모두 무료이고, 2.x 버전은 업무에 쓰려면 Pro 라이선스를 사야 합니다. 마이크로소프트 스토어에 있는 것은 2.x 버전입니다.</div>
   <h3>할 수 있는 일</h3>
   <ul>
@@ -362,11 +273,11 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
   </ul>
   <h3>쓰는 법</h3>
   <table class="keys">
-    <tr><td><kbd>F1</kbd></td><td>캡처 시작 — 마우스로 끌어 영역을 잡습니다</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>캡처를 복사 — 한글 · 메신저에 바로 붙여 넣기</td></tr>
-    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>캡처를 그림 파일로 저장</td></tr>
-    <tr><td><kbd>F3</kbd></td><td>방금 캡처(복사)한 것을 화면에 띄워 두기</td></tr>
-    <tr><td>띄운 그림에서</td><td>마우스 휠로 크기, <kbd>Ctrl</kbd>+휠로 투명도, 두 번 누르면 닫기</td></tr>
+    <tr><th scope="row"><kbd>F1</kbd></th><td>캡처 시작 — 마우스로 끌어 영역을 잡습니다</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>C</kbd></th><td>캡처를 복사 — 한글 · 메신저에 바로 붙여 넣기</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>S</kbd></th><td>캡처를 그림 파일로 저장</td></tr>
+    <tr><th scope="row"><kbd>F3</kbd></th><td>방금 캡처(복사)한 것을 화면에 띄워 두기</td></tr>
+    <tr><th scope="row">띄운 그림에서</th><td>마우스 휠로 크기, <kbd>Ctrl</kbd>+휠로 투명도, 두 번 누르면 닫기</td></tr>
   </table>
   <h3>이럴 때 써요</h3>
   <ul>
@@ -378,7 +289,7 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
 </section>
 
 <section class="card">
-  <h3>무료로 써도 되는 근거</h3>
+  <h2>무료로 써도 되는 근거</h2>
   <ul class="src">
     <li>반디집 — 스탠더드 에디션은 학교 · 관공서 등에서 구매 없이 사용 가능 (<a href="https://kr.bandisoft.com/bandizip/help/license-policy/" target="_blank" rel="noopener">반디집 라이선스 정책</a>)</li>
     <li>꿀뷰 — 개인 · 기업 · 관공서 · 학교 등 어디서나 무료 (<a href="https://kr.bandisoft.com/honeyview/eula/" target="_blank" rel="noopener">꿀뷰 이용 약관</a>)</li>
@@ -406,52 +317,6 @@ kbd{font:600 13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bor
 </div>
 
 </main>
-<script>
-(function(){
-  var KEY='newterm-checklist-v1', saved={};
-  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
-  var boxes=[].slice.call(document.querySelectorAll('.check input'));
-  function paint(){
-    var all=boxes.every(function(x){return x.checked});
-    document.getElementById('doneMsg').hidden=!all;
-    document.querySelector('.tabs [data-go=check]').classList.toggle('done',all);
-  }
-  boxes.forEach(function(x){
-    if(saved[x.id])x.checked=true;
-    x.addEventListener('change',function(){
-      saved[x.id]=x.checked;
-      try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
-      paint();
-    });
-  });
-  paint();
-  var nb=[].slice.call(document.querySelectorAll('.seg button[data-n]'));
-  nb.forEach(function(b){b.addEventListener('click',function(){
-    nb.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
-    document.getElementById('n1').hidden=b.dataset.n!=='1';
-    document.getElementById('n2').hidden=b.dataset.n!=='2';
-  })});
-  var ab=[].slice.call(document.querySelectorAll('.pick button[data-a]'));
-  ab.forEach(function(b){b.addEventListener('click',function(){
-    ab.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
-    [].slice.call(document.querySelectorAll('.app')).forEach(function(c){c.hidden=c.id!=='a-'+b.dataset.a});
-  })});
-  var names=['start','change','check','apps','help'];
-  function go(name,keep){
-    if(names.indexOf(name)<0)name='start';
-    names.forEach(function(n){document.getElementById('p-'+n).hidden=n!==name});
-    [].slice.call(document.querySelectorAll('.tabs button')).forEach(function(t){
-      var on=t.dataset.go===name;t.setAttribute('aria-selected',String(on));
-      if(on&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});
-    });
-    if(!keep){window.scrollTo(0,0);try{history.replaceState(null,'','#'+name)}catch(e){try{location.hash=name}catch(e2){}}}
-  }
-  document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-go]');if(t&&!t.disabled)go(t.dataset.go);
-  });
-  window.addEventListener('hashchange',function(){go(location.hash.slice(1),true)});
-  go(location.hash.slice(1)||'start',true);
-})();
-</script>
+<script src="../guide.js?v=1"></script>
 </body>
 </html>
