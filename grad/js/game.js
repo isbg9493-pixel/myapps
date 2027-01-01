@@ -2,7 +2,7 @@
 (function () {
   const { $, $$, esc, fx, toast } = window.UI, B = window.Bank, { SUB, ORDER } = B, Art = window.Art, R = window.Result, Store = window.Store, Sfx = window.Sfx, host = () => $('#main'); let live = null, here = null;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
-  const stop = () => { if (live) { live.rec && live.rec.stop(); document.removeEventListener('visibilitychange', live.vis); document.removeEventListener('keydown', live.key); live = null; } try { speechSynthesis.cancel(); } catch (_) {} };
+  const stop = () => { if (live) { live.rec && live.rec.stop(); document.removeEventListener('visibilitychange', live.vis); document.removeEventListener('keydown', live.key); live = null; } hush(); };
   const mark = v => { document.body.dataset.at = v; };
   const stat = r => Object.fromEntries(ORDER.map(s => [s, { all: B.of(s).length, n: B.of(s).filter(i => r.items[i.id]).length }]));
 
@@ -19,8 +19,14 @@
     $$('.room').forEach(g => { g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
     $('#snd').onclick = e => { e.target.textContent = Sfx.toggle() ? '소리 끄기' : '소리 켜기'; }; $('#out').onclick = () => { here = null; start(); }; if ($('#fin')) $('#fin').onclick = finish; }
 
-  // ── 영어 듣기: 기기의 영어 목소리로 읽는다. 목소리가 없으면 글로 보여 준다.
-  function speak(lines, slow) { return new Promise(res => { try { const S = speechSynthesis, V = S.getVoices().filter(v => /^en/i.test(v.lang)); if (!V.length && S.getVoices().length) return res(false); S.cancel(); let began = false; lines.forEach((l, i) => { const u = new SpeechSynthesisUtterance(l); u.lang = 'en-US'; const v = V.find(v => /samantha|google us|aria|en[-_]US/i.test(v.name + v.lang)) || V[0]; if (v) u.voice = v; u.rate = slow ? .65 : .85; u.pitch = i % 2 ? .85 : 1.15; u.onstart = () => { began = true; res(true); }; u.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') res(false); }; S.speak(u); }); setTimeout(() => res(began), 3000); } catch (_) { res(false); } }); }
+  // ── 영어 듣기: 미리 만든 음성 파일(audio/)을 튼다. 못 불러오면 기기 목소리, 그것도 없으면 글로 보여 준다.
+  let snd = null;
+  const hush = () => { if (snd) { snd.onended = snd.onerror = null; snd.pause(); snd = null; } try { speechSynthesis.cancel(); } catch (_) {} };
+  function listen(it, slow, done) { hush(); const a = snd = new Audio(`audio/${it.id}${slow ? '-slow' : ''}.mp3`); let over = false; const end = ok => { if (over || snd !== a) return; over = true; snd = null; done(ok); };
+    a.onended = () => end(true); const bad = () => { if (over || snd !== a) return; speak(it.say, slow, end); }; a.onerror = bad; const p = a.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') bad(); }); }
+  // 기기 목소리는 좋은 것만 고른다. Albert, Grandpa 같은 장난용 목소리는 쓰지 않는다.
+  const GOOD = [/^samantha/i, /^ava/i, /^allison/i, /^alex$/i, /^nicky/i, /^aaron/i, /^google us/i, /(aria|jenny|guy|zira|david)/i, /^karen/i, /^daniel/i];
+  function speak(lines, slow, done) { try { const V = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), v = GOOD.map(g => V.find(x => g.test(x.name))).find(Boolean); if (!v) return done(false); lines.forEach((l, i) => { const u = new SpeechSynthesisUtterance(l); u.voice = v; u.lang = v.lang; u.rate = slow ? .7 : .9; if (i === lines.length - 1) u.onend = () => done(true); u.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') done(false); }; speechSynthesis.speak(u); }); } catch (_) { done(false); } }
 
   function play(s) { const r = Store.cur(), list = B.of(s), i = list.findIndex(x => !r.items[x.id]); if (i < 0) return lit(s); ask(s, list, i); }
   function ask(s, list, i) { stop(); const r = Store.cur(), it = list[i], got = list.slice(0, i).map(x => r.items[x.id].r), pen = s === 'm'; let ans = null, conf = '', tries = 0, first = null, busy = false, heard = !it.say;
@@ -32,7 +38,7 @@
     const rec = pen ? window.Pad.recorder($('#pad'), clock) : null, box = $('#ans'); let pad = { key() {} };
     if (it.type === 'order') { const pick = []; const draw = () => { box.innerHTML = `<div class="line" aria-live="polite">${pick.length ? pick.map((w, q) => `<button type="button" data-o="${q}">${esc(it.words[w])}</button>`).join('') : '<span>여기에 문장이 만들어져요</span>'}</div><div class="words">${it.words.map((w, q) => `<button type="button" data-w="${q}" ${pick.includes(q) ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`; $$('[data-w]', box).forEach(b => b.onclick = () => { pick.push(+b.dataset.w); draw(); }); $$('[data-o]', box).forEach(b => b.onclick = () => { pick.splice(+b.dataset.o, 1); draw(); }); ans = pick.length === it.words.length ? { s: pick.map(w => it.words[w]).join(' ') } : null; }; draw(); it.reset = () => { pick.length = 0; draw(); }; }
     else pad = window.UI.answerPad(box, it, a => { ans = a; }); if (it.unit && it.type === 'num') $('.ansrow', box).insertAdjacentHTML('beforeend', `<b class="unit">${it.unit}</b>`);
-    if (it.say) { const sp = async slow => { heard = true; if (!await speak(it.say, slow) && $('#script')) { $('#script').textContent = '소리가 나오지 않아 글로 보여 줄게요. ' + it.say.join(' / '); } }; $('#say').onclick = () => sp(false); $('#slow').onclick = () => sp(true); }
+    if (it.say) { const B2 = [$('#say'), $('#slow')], names = B2.map(x => x.textContent), sp = n => { heard = true; B2.forEach((x, q) => { x.textContent = q === n ? '듣는 중' : names[q]; x.classList.toggle('on', q === n); }); listen(it, n === 1, ok => { B2.forEach((x, q) => { x.textContent = names[q]; x.classList.remove('on'); }); if (!ok && $('#script')) $('#script').textContent = '소리가 나오지 않아 글로 보여 줄게요. ' + it.say.join(' / '); }); }; B2.forEach((x, n) => x.onclick = () => sp(n)); }
     $$('.conf button').forEach(b => b.onclick = () => { conf = b.dataset.c; $$('.conf button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $$('.tools button').forEach(b => b.onclick = () => rec[b.dataset.m]());
     const vis = () => { if (document.hidden) { if (t.on) { t.sum += performance.now() - t.on; t.on = 0; } } else if (!t.on) t.on = performance.now(); }, key = e => { if (e.metaKey || e.ctrlKey || busy) return; if (/^\d$/.test(e.key)) pad.key(e.key); else if (e.key === 'Backspace') { e.preventDefault(); pad.key('del'); } else if (e.key === '/') { e.preventDefault(); pad.key('next'); } };
