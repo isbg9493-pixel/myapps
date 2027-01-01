@@ -14,7 +14,7 @@
     $$('.again button').forEach(b => b.onclick = () => { Store.d.cur = b.dataset.n; Store.save(); map(); }); }
 
   function map() { stop(); mark('play'); const r = Store.cur(); if (!r) return start(); const st = stat(r), done = ORDER.filter(s => st[s].n >= st[s].all), gems = R.analyse(r).gems, tall = innerWidth < 760;
-    host().innerHTML = `<section class="world"><div class="hud"><b>${esc(r.name)}번 탐험가</b><span>${Art.stone('m')}보석 ${gems}개</span><span>불 켠 방 ${done.length}/5</span><button id="snd" class="btn">${Sfx.on ? '소리 끄기' : '소리 켜기'}</button><button id="out" class="btn">탐험가 바꾸기</button></div>${Art.map(st, r.hat, here, tall)}<div class="foot">${done.length === 5 ? '<button class="btn main" id="fin">탐험 마치고 결과 보기</button>' : `<p>${done.length ? '다음에 갈 방을 골라 보세요.' : '가고 싶은 방을 눌러 보세요. 한 방에 10분쯤 걸려요.'}</p>`}</div></section>`;
+    host().innerHTML = `<section class="world"><div class="hud"><b>${esc(r.name)}번 탐험가</b><span>${Art.stone('m')}보석 ${gems}개</span><span>불 켠 방 ${done.length}/5</span><button id="snd" class="btn">${Sfx.on ? '소리 끄기' : '소리 켜기'}</button><button id="out" class="btn">탐험가 바꾸기</button></div>${Art.map(st, r.hat, here, tall)}<div class="foot">${done.length === 5 ? '<button class="btn main" id="fin">탐험 마치고 결과 보기</button>' : `<p>${done.length ? '다음에 갈 방을 골라 보세요.' : '가고 싶은 방을 눌러 보세요. 한 방에 25분쯤 걸려요. 쉬었다가 이어서 해도 돼요.'}</p>`}</div></section>`;
     const go = e => { const s = e.currentTarget.dataset.s; if (st[s].n >= st[s].all) return toast('이 방은 벌써 불을 켰어요. 다른 방으로 가 볼까요?'); here = s; play(s); };
     $$('.room').forEach(g => { g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; });
     $('#snd').onclick = e => { e.target.textContent = Sfx.toggle() ? '소리 끄기' : '소리 켜기'; }; $('#out').onclick = () => { here = null; start(); }; if ($('#fin')) $('#fin').onclick = finish; }
@@ -39,13 +39,16 @@
     document.addEventListener('visibilitychange', vis); document.addEventListener('keydown', key); live = { rec, vis, key };
     const showHint = m => { $('#hint').innerHTML = `<div>${Art.face(r.hat, 'hmm')}</div><p><b>${m}</b><br>${fx(it.h)}</p>`; $('.conf').hidden = true; $('#ok').textContent = '다시 파 보기'; $('#hint').scrollIntoView({ block: 'nearest' }); };
     const close = async (res, pic) => { busy = true; $('.paper').inert = true; r.items[it.id] = { r: res, c: first.c, w: first.w, t: Math.round(clock() / 1000), k: rec ? rec.S.length : 0 }; if (!Store.save()) toast('이 아이패드에 저장하지 못했어요. 선생님께 알려 주세요.'); await dig(s, i, pic); if (live) next(); };
-    const next = () => i + 1 < list.length ? ask(s, list, i + 1) : lit(s);
+    const next = () => i + 1 >= list.length ? lit(s) : (i + 1) % 10 ? ask(s, list, i + 1) : rest(s, list, i + 1);
     const miss = (w, c, m) => { tries = 1; first = { c, w }; Sfx.play('rock'); $('.rock').classList.add('hit'); setTimeout(() => $('.rock') && $('.rock').classList.remove('hit'), 500); showHint(m);
       if (it.type === 'mc' && w < 3) { const o = $$('.opt', box); o[w].disabled = true; o.forEach(x => x.setAttribute('aria-checked', false)); } else if (it.type === 'order') it.reset(); else pad = window.UI.answerPad(box, it, a => { ans = a; }); ans = null; };
     $('#ok').onclick = () => { if (busy) return; if (!heard) return toast('먼저 "듣기"를 눌러 들어 보세요.'); if (!ans) return toast(it.type === 'order' ? '낱말을 모두 눌러 문장을 만들어 주세요.' : '답을 먼저 골라 주세요.'); if (!tries && !conf) return toast('내 답이 어떤지 하나를 골라 주세요.');
       const c = B.check(it, ans); if (c.ok) { if (!tries) first = { c: conf, w: 35 }; return close(tries ? 'b' : 'a', 'gem'); } if (!tries) return miss(c.w, conf, '단단한 바위예요! 힌트를 보고 한 번 더 파 봐요.'); close(first.skip ? 'd' : 'c', 'stone'); };
     $('#skip').onclick = () => { if (busy) return; if (!tries) { miss(35, '', '괜찮아요. 힌트를 보고 한 번만 해 봐요.'); first.skip = true; } else close(first.skip ? 'd' : 'c', 'stone'); };
     $('#back').onclick = map; scrollTo(0, 0); }
+
+  // 열 문제마다 쉼터
+  function rest(s, list, n) { stop(); const r = Store.cur(), got = list.slice(0, n).filter(x => 'ab'.includes(r.items[x.id].r)).length; Sfx.play('gem'); host().innerHTML = `<section class="lit" style="--c:${SUB[s].c}"><div class="sign"><div class="two"><div class="big">${Art.face(r.hat, 'happy')}</div><div class="big">${Art.stone(s)}</div></div><h1>쉼터에 도착했어요</h1><p>${n}칸을 팠고 ${SUB[s].gem} ${got}개를 찾았어요.<br>기지개를 켜고 물 한 모금 마셔요. 이제 ${list.length - n}문제 남았어요.</p><div class="acts mid"><button class="btn main" id="go2">이어서 파기</button><button class="btn" id="m">지도에서 쉬기</button></div></div></section>`; $('#go2').onclick = () => ask(s, list, n); $('#m').onclick = map; scrollTo(0, 0); }
 
   async function dig(s, i, what) { const S = $('.tun'); if (!S) return; $('.tunwrap').scrollIntoView({ block: 'nearest' }); S.classList.add('busy'); Sfx.play('dig'); await wait(420); if (!S.isConnected) return; const front = 130 + (i + 1) * Art.STEP, rock = $('.rock', S);
     if (what === 'gem') { rock.classList.add('gone'); Sfx.play('gem'); } else rock.classList.add('aside');
